@@ -1,0 +1,44 @@
+# ROS2 build files
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# ESP32 and Arduino
+*.elf
+*.bin
+*.hex
+*.map
+.pio/
+
+# Web development
+node_modules/
+dist/
+
+# IDE and editor
+.vscode/
+.idea/
+*.swp
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+*.log
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
