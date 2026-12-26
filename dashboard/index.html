@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Assistive Cane — Dashboard Monitoring</title>
+  <meta name="description" content="Dashboard monitoring Smart Assistive Cane: deteksi rintangan dan genangan air berbasis ESP32 dan ROS2.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== DEMO MODE BANNER ===== -->
+  <div id="demoBanner" class="demo-banner" hidden>
+    <span class="demo-dot"></span>
+    DEMO MODE — data dummy (bukan data sensor sungguhan)
+  </div>
+
+  <div class="app">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2 L12 22"/>
+            <path d="M12 6 L18 9 L12 12"/>
+            <circle cx="12" cy="20" r="2"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong>Smart Assistive Cane</strong>
+          <span>Dashboard Monitoring</span>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <a href="#ringkasan" class="nav-link active" data-section="ringkasan">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+          Ringkasan
+        </a>
+        <a href="#grafik" class="nav-link" data-section="grafik">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>
+          Grafik Real-time
+        </a>
+        <a href="#riwayat" class="nav-link" data-section="riwayat">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+          Riwayat Deteksi
+        </a>
+        <a href="#statistik" class="nav-link" data-section="statistik">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="20" x2="4" y2="12"/><line x1="10" y1="20" x2="10" y2="6"/><line x1="16" y1="20" x2="16" y2="14"/><line x1="22" y1="20" x2="22" y2="9"/></svg>
+          Statistik
+        </a>
+        <a href="#koneksi" class="nav-link" data-section="koneksi">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 15.5a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></svg>
+          Koneksi ROS2
+        </a>
+        <a href="#tentang" class="nav-link" data-section="tentang">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          Tentang Proyek
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mode-pill" id="modePill">
+          <span class="mode-pill-dot"></span>
+          <span id="modePillText">MODE: DEMO</span>
+        </div>
+        <p>Tugas Besar Robotika Medis<br>Politeknik Negeri Lampung</p>
+      </div>
+    </aside>
+
+    <!-- ===== MAIN ===== -->
+    <main class="main">
+
+      <!-- Topbar -->
+      <header class="topbar">
+        <button class="menu-btn" id="menuBtn" aria-label="Buka menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-title">
+          <h1 id="sectionTitle">Ringkasan</h1>
+          <p>Smart Assistive Cane — deteksi rintangan &amp; genangan air</p>
+        </div>
+        <div class="topbar-right">
+          <div class="badge-mode" id="badgeMode">DEMO</div>
+          <div class="last-update" id="lastUpdate">Belum ada data</div>
+        </div>
+      </header>
+
+      <div class="content">
+
+        <!-- ============ RINGKASAN ============ -->
+        <section class="section active" id="ringkasan">
+          <div class="cards">
+
+            <!-- Jarak -->
+            <div class="card card-distance">
+              <div class="card-head">
+                <span class="card-label">Jarak Objek</span>
+                <span class="card-icon">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18"/><path d="M3 8v8"/><path d="M21 8v8"/><circle cx="12" cy="12" r="2.5"/></svg>
+                </span>
+              </div>
+              <div class="card-value"><span id="distanceValue">--</span><small>cm</small></div>
+              <div class="card-foot" id="distanceFoot">Menunggu data…</div>
+              <div class="gauge"><div class="gauge-fill" id="distanceGauge"></div></div>
+            </div>
+
+            <!-- Genangan air -->
+            <div class="card card-water">
+              <div class="card-head">
+                <span class="card-label">Genangan Air</span>
+                <span class="card-icon">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>
+                </span>
+              </div>
+              <div class="card-value card-value-status">
+                <span id="waterValue">--</span>
+              </div>
+              <div class="card-foot" id="waterFoot">Menunggu data…</div>
+            </div>
+
+            <!-- Kondisi bahaya -->
+            <div class="card card-danger" id="dangerCard">
+              <div class="card-head">
+                <span class="card-label">Kondisi Bahaya</span>
+                <span class="card-icon">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 L22 20 H2 Z"/><line x1="12" y1="10" x2="12" y2="14"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg>
+                </span>
+              </div>
+              <div class="card-value card-value-status">
+                <span id="dangerValue" class="danger-chip danger-unknown">UNKNOWN</span>
+              </div>
+              <div class="card-foot" id="dangerFoot">Belum ada klasifikasi</div>
+            </div>
+
+            <!-- Koneksi -->
+            <div class="card card-conn">
+              <div class="card-head">
+                <span class="card-label">Status Koneksi ROS2</span>
+                <span class="card-icon">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 15.5a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></svg>
+                </span>
+              </div>
+              <div class="card-value card-value-status">
+                <span id="connValue" class="conn-chip conn-off">OFFLINE</span>
+              </div>
+              <div class="card-foot" id="connFoot">Mode demo aktif</div>
+            </div>
+          </div>
+
+          <!-- Info penting -->
+          <div class="notice">
+            <strong>Catatan:</strong> dashboard ini hanya untuk <em>monitoring</em>.
+            Peringatan utama (buzzer &amp; motor getar) berjalan mandiri pada tongkat
+            dan tidak bergantung pada dashboard ini.
+          </div>
+
+          <!-- Ambang info -->
+          <div class="mini-cards">
+            <div class="mini-card">
+              <span>Ambang rintangan</span>
+              <strong>≤ 50 cm</strong>
+              <em>Parameter awal, dapat diubah</em>
+            </div>
+            <div class="mini-card">
+              <span>Format serial</span>
+              <strong>JSON / 115200 baud</strong>
+              <em>Per baris, satuan cm</em>
+            </div>
+            <div class="mini-card">
+              <span>Topic ROS2</span>
+              <strong>3 topic</strong>
+              <em>distance · water · danger</em>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ GRAFIK ============ -->
+        <section class="section" id="grafik">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Grafik Jarak Real-time</h2>
+                <p>60 detik terakhir · garis putus-putus = ambang 50 cm · titik merah = genangan air terdeteksi</p>
+              </div>
+              <div class="legend">
+                <span class="lg lg-dist"><i></i> Jarak (cm)</span>
+                <span class="lg lg-thr"><i></i> Ambang 50 cm</span>
+                <span class="lg lg-water"><i></i> Genangan air</span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chart" width="900" height="340"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ RIWAYAT ============ -->
+        <section class="section" id="riwayat">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Riwayat Deteksi</h2>
+                <p>Log perubahan kondisi bahaya yang terjadi</p>
+              </div>
+              <div class="panel-actions">
+                <button class="btn btn-ghost" id="btnExport">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M4 21h16"/></svg>
+                  Ekspor CSV
+                </button>
+                <button class="btn btn-danger-ghost" id="btnReset">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 4 3 10 9 10"/><path d="M3.5 15a9 9 0 1 0 2-9.5L3 10"/></svg>
+                  Reset Riwayat
+                </button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>Jarak (cm)</th>
+                    <th>Genangan Air</th>
+                    <th>Kondisi</th>
+                    <th>Sumber</th>
+                  </tr>
+                </thead>
+                <tbody id="historyBody">
+                  <tr class="empty-row"><td colspan="5">Belum ada riwayat deteksi.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ STATISTIK ============ -->
+        <section class="section" id="statistik">
+          <div class="stat-grid">
+            <div class="stat-card"><span>Total data diterima</span><strong id="statTotal">0</strong></div>
+            <div class="stat-card"><span>Jarak rata-rata</span><strong id="statAvg">--</strong></div>
+            <div class="stat-card"><span>Jarak minimum</span><strong id="statMin">--</strong></div>
+            <div class="stat-card"><span>Perubahan kondisi</span><strong id="statChanges">0</strong></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Distribusi Kondisi Bahaya</h2>
+                <p>Jumlah pembacaan per klasifikasi sejak sesi dimulai</p>
+              </div>
+            </div>
+            <div class="dist-list" id="distList">
+              <div class="dist-row" data-k="CLEAR"><span class="dist-name">CLEAR</span><div class="dist-bar"><i style="width:0%"></i></div><span class="dist-num" data-num="CLEAR">0</span></div>
+              <div class="dist-row" data-k="OBSTACLE"><span class="dist-name">OBSTACLE</span><div class="dist-bar"><i style="width:0%"></i></div><span class="dist-num" data-num="OBSTACLE">0</span></div>
+              <div class="dist-row" data-k="WATER"><span class="dist-name">WATER</span><div class="dist-bar"><i style="width:0%"></i></div><span class="dist-num" data-num="WATER">0</span></div>
+              <div class="dist-row" data-k="OBSTACLE_AND_WATER"><span class="dist-name">OBSTACLE_AND_WATER</span><div class="dist-bar"><i style="width:0%"></i></div><span class="dist-num" data-num="OBSTACLE_AND_WATER">0</span></div>
+              <div class="dist-row" data-k="UNKNOWN"><span class="dist-name">UNKNOWN</span><div class="dist-bar"><i style="width:0%"></i></div><span class="dist-num" data-num="UNKNOWN">0</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ KONEKSI ============ -->
+        <section class="section" id="koneksi">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Mode &amp; Koneksi ROS2</h2>
+                <p>Mode Demo berjalan tanpa ROS2 dan hardware. Mode Live membaca topic sungguhan.</p>
+              </div>
+            </div>
+
+            <div class="mode-toggle" role="tablist" aria-label="Pilih mode">
+              <button class="mode-btn active" id="btnModeDemo" role="tab" aria-selected="true">
+                <strong>DEMO</strong>
+                <span>Data dummy tanpa hardware</span>
+              </button>
+              <button class="mode-btn" id="btnModeLive" role="tab" aria-selected="false">
+                <strong>LIVE ROS2</strong>
+                <span>Data sensor sungguhan via rosbridge</span>
+              </button>
+            </div>
+
+            <div class="form-grid">
+              <label class="form-field">
+                <span>Alamat WebSocket rosbridge</span>
+                <input type="text" id="wsUrl" value="ws://localhost:9090" spellcheck="false" placeholder="ws://192.168.x.x:9090">
+                <small>Untuk laptop lain di jaringan yang sama, ganti <code>localhost</code> dengan IP laptop Anggota A, contoh: <code>ws://192.168.1.5:9090</code></small>
+              </label>
+            </div>
+
+            <div class="conn-actions">
+              <button class="btn btn-primary" id="btnConnect">Connect</button>
+              <button class="btn btn-ghost" id="btnDisconnect" disabled>Disconnect</button>
+              <span class="conn-state" id="connState">Terputus</span>
+            </div>
+
+            <div class="topics">
+              <h3>Topic ROS2 yang diikuti</h3>
+              <ul>
+                <li><code>/smart_cane/distance</code> — <em>std_msgs/msg/Float32</em> (cm)</li>
+                <li><code>/smart_cane/water_detected</code> — <em>std_msgs/msg/Bool</em></li>
+                <li><code>/smart_cane/danger_level</code> — <em>std_msgs/msg/String</em></li>
+              </ul>
+              <p class="hint">Jika koneksi Live terputus, kondisi ditampilkan <strong>UNKNOWN</strong>.
+              Dashboard tidak mengganti data asli dengan data dummy secara otomatis.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ TENTANG ============ -->
+        <section class="section" id="tentang">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Smart Assistive Cane</h2>
+                <p>Pengembangan Tongkat Pintar sebagai Alat Bantu Mobilitas Tunanetra Berbasis ESP32 dan ROS2</p>
+              </div>
+            </div>
+            <div class="about-grid">
+              <div class="about-block">
+                <h3>Anggota Kelompok</h3>
+                <ul class="members">
+                  <li><span class="m-dot m-a"></span> Adel — ROS2 &amp; integrasi sistem</li>
+                  <li><span class="m-dot m-r"></span> Akhmad Rasyid Alfarabi — Hardware, ESP32 &amp; dashboard</li>
+                  <li><span class="m-dot m-n"></span> Nadira Aulivia Az-Zahra — GitHub &amp; dokumentasi</li>
+                </ul>
+              </div>
+              <div class="about-block">
+                <h3>Spesifikasi Sistem</h3>
+                <ul class="spec">
+                  <li><strong>MCU:</strong> ESP32 DevKit V1 (WROOM-32)</li>
+                  <li><strong>Sensor:</strong> HC-SR04 (jarak) + Rain Sensor FC-37 (air)</li>
+                  <li><strong>Aktuator:</strong> Buzzer + motor getar (modul driver)</li>
+                  <li><strong>Komunikasi:</strong> Serial JSON 115200 baud → ROS2 Jazzy</li>
+                  <li><strong>Integrasi:</strong> rosbridge WebSocket port 9090</li>
+                </ul>
+              </div>
+              <div class="about-block">
+                <h3>Klasifikasi Kondisi</h3>
+                <ul class="classes">
+                  <li><span class="chip c-clear">CLEAR</span> Tidak ada bahaya</li>
+                  <li><span class="chip c-obst">OBSTACLE</span> Jarak ≤ 50 cm</li>
+                  <li><span class="chip c-water">WATER</span> Genangan air terdeteksi</li>
+                  <li><span class="chip c-both">OBSTACLE_AND_WATER</span> Keduanya</li>
+                  <li><span class="chip c-unknown">UNKNOWN</span> Data tidak valid / koneksi terputus</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div><!-- /content -->
+
+      <footer class="footer">
+        Smart Assistive Cane © 2026 · Tugas Besar Robotika Medis · Dashboard monitoring — bukan pengganti peringatan lokal tongkat
+      </footer>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
