@@ -1,6 +1,6 @@
 # Hasil Pengujian dan Evaluasi
 
-> Status 27 Desember 2026 — bukti dari repository anggota dan pengujian tambahan dengan mock. Tidak ada klaim pengujian fisik ESP32 atau koneksi Live yang belum dibuktikan.
+> Status 27 Desember 2026 — bukti dari repository anggota, demonstrasi keyboard pada ROS2 runtime, dan pengujian tambahan dengan mock. Tidak ada klaim pengujian fisik ESP32 atau koneksi Live yang belum dibuktikan.
 
 ## 1. Evaluasi prototipe sebelumnya
 
@@ -54,6 +54,24 @@ Enam skenario: penerimaan CLEAR, OBSTACLE, WATER, OBSTACLE_AND_WATER, UNKNOWN, d
 
 [Detail tabel dan prosedur integrasi](tests/integration_test.md) · [Script](tests/dashboard_mock_test.cjs) · [Log](tests/evidence/dashboard_mock.txt)
 
+## Pengujian ROS2 runtime dengan input keyboard
+
+Package `smart_cane` berhasil di-build di lingkungan ROS2 Jazzy (Docker dalam GitHub Codespaces). Node keyboard mengirim data masukan pengguna ke topik jarak dan air. Safety processor dan monitoring subscriber dijalankan dalam lingkungan ROS2 yang sama.
+
+Pemeriksaan log `keyboard_test.txt` menemukan:
+
+| Status | Kemunculan baris log |
+|---|---:|
+| CLEAR | 9 |
+| OBSTACLE | 8 |
+| WATER | 8 |
+| OBSTACLE_AND_WATER | 8 |
+| UNKNOWN | 401 |
+
+Kelima kategori status teramati pada output subscriber. Jumlah kemunculan bukan jumlah percobaan independen atau pengukuran akurasi; node menerbitkan status berkala dan UNKNOWN dapat berulang saat tidak ada data baru. Pengujian menggunakan keyboard sebagai perangkat input dan terminal sebagai output, bukan ESP32 fisik.
+
+[Program keyboard](ros2_ws/tools/keyboard_publisher.py) · [Log aktual](tests/evidence/keyboard_test.txt) · [Screenshot ringkasan log](docs/screenshots/keyboard_test.png.jpeg).
+
 ## 5. Rencana pengujian lanjutan
 
 | Pengujian | Kriteria penerimaan | Hasil aktual |
@@ -66,6 +84,6 @@ Enam skenario: penerimaan CLEAR, OBSTACLE, WATER, OBSTACLE_AND_WATER, UNKNOWN, d
 
 ## 6. Kesimpulan
 
-Bukti anggota mendukung demonstrasi ROS2 menggunakan data dummy/serial virtual dan dashboard Demo. Pengujian fungsi tambahan mengonfirmasi 10/11 skenario klasifikasi serta 6/6 skenario callback dashboard. Pengujian fisik ESP32, pengukuran performa sensor, dan koneksi Live penuh belum dapat disimpulkan. Sistem tetap prototipe akademis, bukan alat bantu yang telah divalidasi keselamatannya.
+Bukti anggota mendukung demonstrasi ROS2 menggunakan data dummy/serial virtual, input keyboard dengan output terminal, dan dashboard Demo. Pengujian fungsi tambahan mengonfirmasi 10/11 skenario klasifikasi serta 6/6 skenario callback dashboard. Pengujian fisik ESP32, pengukuran performa sensor, dan koneksi Live penuh belum dapat disimpulkan. Sistem tetap prototipe akademis, bukan alat bantu yang telah divalidasi keselamatannya.
 
 Lihat [catatan kendala](docs/troubleshooting.md) dan [template pengujian](tests/testing_template.md).

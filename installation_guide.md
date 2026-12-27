@@ -69,6 +69,31 @@ Processor dan subscriber tetap aktif. Mode ini bukan pengujian perangkat ESP32 f
 
 Mode Demo: buka `dashboard/index.html` di browser. Mode Live: dari root repository jalankan `python3 -m http.server 8080 --directory dashboard`, buka `http://localhost:8080`. Jalankan rosbridge dan node seperti di atas. Pilih Live dan hubungkan `ws://localhost:9090` (komputer sama) atau `ws://IP-KOMPUTER-ROS2:9090` (LAN tepercaya). Jangan mengekspos rosbridge ke internet publik. GitHub Pages HTTPS dapat memblokir koneksi WS tanpa TLS; gunakan server lokal untuk uji Live. Lihat [panduan dashboard](dashboard/README.md).
 
+## Demonstrasi Input Keyboard
+
+Mode keyboard merupakan alternatif input perangkat sesuai spesifikasi UAS. Program ini telah dijalankan pada ROS2 Jazzy melalui Docker di GitHub Codespaces. Input berupa pasangan jarak dalam cm dan status air (0/1), bukan pembacaan sensor fisik.
+
+Setelah package berhasil di-build, buka tiga terminal dalam lingkungan ROS2 yang sama. Dari folder `ros2_ws`, pada setiap terminal jalankan:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+```
+
+Hentikan dummy publisher atau sensor publisher jika sedang berjalan agar tidak ada sumber data yang bersaing.
+
+| Terminal | Perintah |
+|---|---|
+| 1 | `ros2 run smart_cane safety_processor` |
+| 2 | `ros2 run smart_cane monitoring_subscriber` |
+| 3 | `python3 tools/keyboard_publisher.py` |
+
+Ketik `150 0`, `30 0`, `100 1`, dan `25 1` satu per satu pada terminal 3. Amati status pada terminal 2. Ketik `q` untuk mengakhiri publisher. Setelah data tidak diperbarui melebihi timeout 3 detik, status menjadi UNKNOWN. Hentikan node yang tersisa dengan Ctrl+C.
+
+Pada komputer dengan lingkungan GUI dan paket rqt_graph, buka `ros2 run rqt_graph rqt_graph` ketika ketiga node aktif untuk mendokumentasikan topologi keyboard. Screenshot RQT yang tersedia saat ini berasal dari mode dummy, bukan mode keyboard.
+
+Bukti: [kode keyboard](ros2_ws/tools/keyboard_publisher.py), [log subscriber](tests/evidence/keyboard_test.txt), dan [ringkasan log](docs/screenshots/keyboard_test.png.jpeg).
+
 ## 8. Verifikasi dan troubleshooting
 
 - [Bukti tree package](docs/screenshots/package_structure.png)

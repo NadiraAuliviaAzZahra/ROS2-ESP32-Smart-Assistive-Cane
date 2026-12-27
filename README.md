@@ -152,6 +152,7 @@ flowchart LR
     E --> L[Buzzer dan motor getar]
     E -->|USB Serial| P[Sensor publisher]
     D[Dummy publisher] --> T[Topic jarak dan air]
+    K[Keyboard publisher] --> T
     P --> T
     T --> S[Safety processor]
     S --> H[Topic danger level]
@@ -162,7 +163,7 @@ flowchart LR
     R --> W[Dashboard web]
 ```
 
-Publisher serial dan dummy adalah pilihan alternatif, bukan dijalankan bersamaan. Monitoring subscriber menampilkan status ke terminal sebagai output layar. Peringatan lokal tidak bergantung pada ROS2/dashboard. Jalur ESP32 fisik dan Live WebSocket belum diverifikasi penuh.
+Publisher serial, dummy, dan keyboard merupakan pilihan alternatif, bukan dijalankan bersamaan. Monitoring subscriber menampilkan status ke terminal sebagai output layar. Peringatan lokal tidak bergantung pada ROS2/dashboard. Jalur ESP32 fisik dan Live WebSocket belum diverifikasi penuh.
 
 [Lihat diagram blok](block_diagram.md) · [Arsitektur teknis](system_architecture.md)
 
@@ -308,6 +309,24 @@ Dashboard HTML/CSS/JavaScript tersedia dalam mode Demo dan Live ROS2. Mode Demo 
 
 ## Pengujian Sistem
 
+### Pengujian ROS2 dengan input keyboard
+
+Demonstrasi tambahan menggunakan ROS2 Jazzy di GitHub Codespaces melalui Docker. Package `smart_cane` berhasil dibangun (`1 package finished`). Input jarak (cm) dan status air (0/1) dimasukkan melalui keyboard; node `keyboard_publisher` menerbitkan kedua topic sensor, `safety_processor` mengklasifikasikan data, dan `monitoring_subscriber` menampilkan status di terminal.
+
+| Input keyboard | Status yang diharapkan |
+|---|---|
+| `150 0` | CLEAR |
+| `30 0` | OBSTACLE |
+| `100 1` | WATER |
+| `25 1` | OBSTACLE_AND_WATER |
+| Data berhenti diperbarui | UNKNOWN |
+
+Kelima kategori status ditemukan dalam log subscriber yang tersimpan. Screenshot di bawah menampilkan ringkasan kategori unik dari log, bukan pengukuran sensor fisik.
+
+![Ringkasan log pengujian keyboard](docs/screenshots/keyboard_test.png.jpeg)
+
+[Source code keyboard](ros2_ws/tools/keyboard_publisher.py) · [Log pengujian aktual](tests/evidence/keyboard_test.txt) · [Panduan menjalankan keyboard](installation_guide.md#demonstrasi-input-keyboard)
+
 ### Struktur package ROS2 (tree)
 
 ![Tree package ROS2](docs/screenshots/package_structure.png)
@@ -327,6 +346,7 @@ Graph memperlihatkan dummy publisher, safety processor dan topik. Monitoring sub
 | Evaluasi | Hasil / status |
 |---|---|
 | ROS2 dummy dan serial virtual | Terdokumentasi oleh Adel |
+| ROS2 keyboard dan terminal | Kelima kategori status ditemukan dalam log runtime |
 | Dashboard Demo | Terdokumentasi oleh Rasyid |
 | Fungsi klasifikasi Python dengan mock | 10/11 skenario sesuai; jarak nol perlu perbaikan |
 | Callback dashboard dengan mock | 6/6 skenario sesuai |
@@ -362,6 +382,7 @@ Temuan terdokumentasi meliputi ketidakstabilan sensor prototipe awal, peringatan
 - [x] Bukti serial virtual, output subscriber dan RQT Graph parsial
 - [x] Dashboard dan dokumentasi Demo tersedia
 - [x] Pengujian fungsi tambahan dengan mock
+- [x] Demonstrasi ROS2 dengan input keyboard dan output terminal
 - [ ] RQT Graph lengkap dan verifikasi node duplikat
 - [ ] Perbaikan validasi jarak nol dan uji ulang
 - [ ] Pengujian ESP32 fisik serta dashboard Live
@@ -376,6 +397,7 @@ Temuan terdokumentasi meliputi ketidakstabilan sensor prototipe awal, peringatan
 - Dokumentasi teknis.
 - Diagram blok dan flowchart.
 - Dokumentasi pengujian.
+- Demonstrasi input keyboard pada ROS2 Jazzy dan penyimpanan bukti log.
 - Finalisasi repository.
 
 ### Akhmad Rasyid Alfarabi
