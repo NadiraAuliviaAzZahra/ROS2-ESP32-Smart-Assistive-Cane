@@ -1,0 +1,9 @@
+{"/smart_cane/distance":"std_msgs/msg/Float32","/smart_cane/water_detected":"std_msgs/msg/Bool","/smart_cane/danger_level":"std_msgs/msg/String"}
+{"distance":150,"water":false,"danger":"CLEAR","ts":1798341185127,"source":"LIVE"}
+{"distance":50,"water":false,"danger":"OBSTACLE","ts":1798341185128,"source":"LIVE"}
+{"distance":80,"water":true,"danger":"WATER","ts":1798341185128,"source":"LIVE"}
+{"distance":25.5,"water":true,"danger":"OBSTACLE_AND_WATER","ts":1798341185128,"source":"LIVE"}
+{"distance":-1,"water":false,"danger":"UNKNOWN","ts":1798341185128,"source":"LIVE"}
+{"lastData":{"distance":null,"water":null,"danger":"UNKNOWN","ts":1798341185128,"source":"LIVE"},"mode":"live","connected":false}
+
+Exit code: 0; 6 skenario selesai.
