@@ -70,3 +70,8 @@ Kelompok 1, proyek sebelumnya.
 
 Prototipe awal merupakan hasil kerja kelompok sebelumnya,
 bukan hasil pengembangan eksklusif kelompok saat ini.
+
+
+## Pembaruan 27 Desember 2026
+
+Firmware ESP32, package ROS2 dan dashboard telah tersedia. Demonstrasi serial virtual serta dashboard Demo terdokumentasi. Integrasi fisik belum diuji. Lihat [hasil pengujian](../test_results.md).
