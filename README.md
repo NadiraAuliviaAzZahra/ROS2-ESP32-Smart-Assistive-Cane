@@ -18,7 +18,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Field-Medical_Robotics-00796B?style=flat-square">
   <img src="https://img.shields.io/badge/Category-Assistive_Technology-1565C0?style=flat-square">
-  <img src="https://img.shields.io/badge/Status-In_Development-orange?style=flat-square">
+  <img src="https://img.shields.io/badge/Status-Prototype_Testing-orange?style=flat-square">
 </p>
 
 ---
@@ -55,7 +55,9 @@ Muhammad Wildan Gifari, S.T., M.Sc., Ph.D.
 - [ROS2 Topics](#ros2-topics)
 - [Klasifikasi Kondisi](#klasifikasi-kondisi)
 - [Dashboard Monitoring](#dashboard-monitoring)
+- [Panduan Instalasi dan Penggunaan](#panduan-instalasi-dan-penggunaan)
 - [Pengujian Sistem](#pengujian-sistem)
+- [Kendala dan Troubleshooting](#kendala-dan-troubleshooting)
 - [Keterbatasan Sistem](#keterbatasan-sistem)
 - [Status Pengembangan](#status-pengembangan)
 - [Kontribusi Anggota](#kontribusi-anggota)
@@ -71,7 +73,7 @@ Proyek ini merupakan pengembangan dari prototipe tongkat adaptif berbasis Arduin
 
 Sistem dirancang untuk memberikan peringatan melalui buzzer dan motor getar, serta menyediakan informasi kondisi lingkungan melalui dashboard monitoring secara real-time.
 
-Proyek ini berada dalam lingkup assistive robotics dan assistive technology sebagai bagian dari pengembangan teknologi robotika medis.
+Proyek ini menerapkan konsep robotika asistif dan teknologi bantu dalam konteks teknik biomedis. Implementasi ROS2 dan dashboard telah tersedia; prototipe fisik sebelumnya berbasis Arduino Nano, sedangkan migrasi ESP32 belum diuji pada perangkat fisik. Pengembangan ini menunjukkan tren integrasi sensor, middleware modular, dan antarmuka web pada teknologi asistif (CPMK 10.2).
 
 ## Latar Belakang
 
@@ -123,7 +125,7 @@ Prototipe awal dikembangkan menggunakan Arduino Nano, sensor ultrasonik, sensor 
 
 Pengembangan pada proyek ini dirancang menggunakan ESP32 dan integrasi ROS2 tanpa menghilangkan fungsi utama tongkat sebagai alat bantu mobilitas.
 
-Gambar telah disunting untuk kebutuhan visual presentasi. Gambar tersebut bukan bukti bahwa integrasi ESP32 dan ROS2 telah berhasil dilakukan.
+Banner dan visualisasi prototipe telah disunting dengan bantuan AI untuk kebutuhan visual presentasi. Gambar tersebut bukan bukti bahwa integrasi ESP32 dan ROS2 telah berhasil dilakukan.
 
 ---
 
@@ -145,23 +147,24 @@ Fitur-fitur tersebut merupakan target pengembangan sistem.
 ## Arsitektur Sistem
 
 ```mermaid
-flowchart TD
-    A[Sensor Ultrasonik] --> C[ESP32]
-    B[Sensor Air] --> C
-    C --> D[Buzzer]
-    C --> E[Motor Getar]
-    C -->|USB Serial| F[ROS2 Sensor Publisher]
-    F --> G[Safety Processor]
-    F --> H[Monitoring Subscriber]
-    G --> H
-    F --> I[Rosbridge WebSocket]
-    G --> I
-    I --> J[Website Dashboard]
+flowchart LR
+    U[Sensor ultrasonik dan air] --> E[ESP32]
+    E --> L[Buzzer dan motor getar]
+    E -->|USB Serial| P[Sensor publisher]
+    D[Dummy publisher] --> T[Topic jarak dan air]
+    P --> T
+    T --> S[Safety processor]
+    S --> H[Topic danger level]
+    H --> M[Monitoring subscriber]
+    M --> O[Terminal / layar]
+    T --> R[Rosbridge]
+    H --> R
+    R --> W[Dashboard web]
 ```
 
-Arsitektur di atas merupakan rancangan pengembangan sistem berbasis ESP32 dan ROS2.
+Publisher serial dan dummy adalah pilihan alternatif, bukan dijalankan bersamaan. Monitoring subscriber menampilkan status ke terminal sebagai output layar. Peringatan lokal tidak bergantung pada ROS2/dashboard. Jalur ESP32 fisik dan Live WebSocket belum diverifikasi penuh.
 
-Peringatan lokal melalui buzzer dan motor getar dirancang agar tetap berfungsi tanpa bergantung pada koneksi dashboard.
+[Lihat diagram blok](block_diagram.md) · [Arsitektur teknis](system_architecture.md)
 
 ## Prinsip Kerja
 
@@ -286,52 +289,58 @@ Status CLEAR tidak menjamin bahwa seluruh lingkungan bebas dari bahaya.
 
 ## Dashboard Monitoring
 
-Dashboard dirancang menggunakan HTML, CSS, dan JavaScript untuk menampilkan informasi sensor secara real-time.
+Dashboard HTML/CSS/JavaScript tersedia dalam mode Demo dan Live ROS2. Mode Demo menggunakan data sintetis; Live membutuhkan rosbridge pada port 9090. Koneksi Live nyata belum terdokumentasi berhasil.
 
-### Fitur Dashboard
+![Dashboard Demo](dashboard/screenshots/01_ringkasan_demo.png)
 
-- Indikator jarak objek.
-- Status deteksi genangan air.
-- Indikator klasifikasi kondisi.
-- Grafik perubahan jarak.
-- Riwayat deteksi.
-- Status koneksi ROS2.
-- Mode Demo.
-- Mode Live ROS2.
-- Ekspor riwayat data.
+[Source code dan cara membuka dashboard](dashboard/README.md) · [Grafik](dashboard/screenshots/02_grafik_realtime.png) · [Riwayat](dashboard/screenshots/03_riwayat_deteksi.png) · [Statistik](dashboard/screenshots/04_statistik.png)
 
-### Koneksi WebSocket
+## Panduan Instalasi dan Penggunaan
 
-```text
-ws://localhost:9090
-```
-
-Mode Demo digunakan untuk pengujian antarmuka menggunakan data simulasi, sedangkan mode Live ROS2 dirancang untuk menerima data dari sistem ROS2.
-
-Data simulasi akan dibedakan dari data pengujian hardware.
-
-Dokumentasi dan source code dashboard akan ditambahkan setelah tahap pengembangan selesai.
-
----
+| Dokumen | Isi |
+|---|---|
+| [Panduan instalasi lengkap](installation_guide.md) | Instalasi ROS2, workspace, pembuatan package, build dan menjalankan node |
+| [Hardware](hardware/README.md) | Firmware, skematik, konfigurasi pin, pemasangan |
+| [ROS2 workspace](ros2_ws/README.md) | Empat node, launch file, serial virtual dan rosbridge |
+| [Panduan pengguna](user_guide.md) | Pengoperasian dan interpretasi status |
+| [Flowchart](flowchart.md) | Rancangan algoritma |
+| [Project overview](docs/project_overview.md) | Latar belakang dan lingkup pengembangan |
 
 ## Pengujian Sistem
 
-Pengujian direncanakan untuk memeriksa fungsi sensor, aktuator, komunikasi data, node ROS2, dan dashboard monitoring.
+### Struktur package ROS2 (tree)
 
-| No. | Skenario Pengujian | Hasil yang Diharapkan | Status |
-|:---:|---|---|---|
-| 1 | Tidak ada rintangan dan air | CLEAR | Belum diuji |
-| 2 | Rintangan terdeteksi | OBSTACLE | Belum diuji |
-| 3 | Air terdeteksi | WATER | Belum diuji |
-| 4 | Rintangan dan air terdeteksi | OBSTACLE_AND_WATER | Belum diuji |
-| 5 | Data sensor tidak valid | UNKNOWN | Belum diuji |
-| 6 | Komunikasi serial | Data diterima ROS2 | Belum diuji |
-| 7 | Publisher dan subscriber | Topic dapat diterima | Belum diuji |
-| 8 | Dashboard Demo | Data simulasi tampil | Belum diuji |
-| 9 | Dashboard Live | Data ROS2 tampil | Belum diuji |
-| 10 | Koneksi terputus | Status gangguan ditampilkan | Belum diuji |
+![Tree package ROS2](docs/screenshots/package_structure.png)
 
-Tabel akan diperbarui berdasarkan hasil pengujian aktual pada sistem pengembangan ESP32 dan ROS2.
+### RQT Graph
+
+![RQT Graph saat demonstrasi](docs/screenshots/rqt_graph.png)
+
+Graph memperlihatkan dummy publisher, safety processor dan topik. Monitoring subscriber belum terlihat pada screenshot ini; screenshot ulang diperlukan untuk menunjukkan keseluruhan aliran.
+
+### Output subscriber dan serial virtual
+
+![Terminal monitoring subscriber](docs/screenshots/classification_test.png)
+
+[Pengujian serial virtual](docs/screenshots/serial_test.png) · [Daftar node dan rosbridge](docs/screenshots/launch_rosbridge.png)
+
+| Evaluasi | Hasil / status |
+|---|---|
+| ROS2 dummy dan serial virtual | Terdokumentasi oleh Adel |
+| Dashboard Demo | Terdokumentasi oleh Rasyid |
+| Fungsi klasifikasi Python dengan mock | 10/11 skenario sesuai; jarak nol perlu perbaikan |
+| Callback dashboard dengan mock | 6/6 skenario sesuai |
+| ESP32 fisik dan integrasi Live | Belum diverifikasi |
+
+Pengujian mock bukan pengujian ROS2 runtime, akurasi sensor, rendering browser atau koneksi WebSocket nyata.
+
+[Hasil pengujian lengkap](test_results.md) · [Pengujian integrasi](tests/integration_test.md) · [Template](tests/testing_template.md)
+
+## Kendala dan Troubleshooting
+
+Temuan terdokumentasi meliputi ketidakstabilan sensor prototipe awal, peringatan node duplikat, serta ketidaksesuaian validasi jarak nol. Solusi yang belum diuji ulang tidak ditandai selesai.
+
+[Lihat tabel kendala, penanganan dan status](docs/troubleshooting.md)
 
 ## Keterbatasan Sistem
 
@@ -346,17 +355,17 @@ Tabel akan diperbarui berdasarkan hasil pengujian aktual pada sistem pengembanga
 
 ## Status Pengembangan
 
-- [x] Prototipe awal tersedia
-- [x] Repository GitHub dibuat
-- [x] Dokumentasi awal proyek
-- [x] Banner proyek
-- [ ] Finalisasi rancangan ESP32
-- [ ] Pemrograman mikrokontroler
-- [ ] Pengembangan ROS2
-- [ ] Pengembangan dashboard
-- [ ] Integrasi hardware dan software
-- [ ] Pengujian sistem
-- [ ] Finalisasi dokumentasi
+- [x] Prototipe awal Arduino Nano tersedia
+- [x] Repository, dokumentasi, banner dan diagram
+- [x] Rancangan ESP32, firmware dan skematik tersedia
+- [x] Package dan program node ROS2 tersedia
+- [x] Bukti serial virtual, output subscriber dan RQT Graph parsial
+- [x] Dashboard dan dokumentasi Demo tersedia
+- [x] Pengujian fungsi tambahan dengan mock
+- [ ] RQT Graph lengkap dan verifikasi node duplikat
+- [ ] Perbaikan validasi jarak nol dan uji ulang
+- [ ] Pengujian ESP32 fisik serta dashboard Live
+- [ ] Verifikasi akses repository bagi dosen
 
 ## Kontribusi Anggota
 
@@ -388,7 +397,7 @@ Tabel akan diperbarui berdasarkan hasil pengujian aktual pada sistem pengembanga
 - Konfigurasi rosbridge.
 - Integrasi dan pengujian ROS2.
 
-Daftar tersebut merupakan pembagian tanggung jawab pengembangan. Kontribusi aktual akan diperbarui setelah pekerjaan selesai.
+Pembagian tanggung jawab di atas didukung oleh file yang telah tersedia dalam repository. Pengujian fisik dan integrasi Live masih merupakan pekerjaan lanjutan. [Dokumentasi kontribusi](CONTRIBUTIONS.md).
 
 ## Referensi
 

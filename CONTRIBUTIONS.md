@@ -64,3 +64,12 @@ Kontribusi kelompok sebelumnya tetap diakui.
 Dokumen ini mencatat pembagian tanggung jawab anggota.
 Kontribusi aktual akan diperbarui berdasarkan pekerjaan
 yang telah diselesaikan dan hasil pengujian.
+
+
+## File kontribusi yang tersedia (27 Desember 2026)
+
+- Nadira: README utama, dokumentasi teknis, banner, diagram, struktur repository dan konsolidasi hasil.
+- Rasyid: [hardware](hardware/README.md) dan [dashboard](dashboard/README.md), termasuk screenshot Demo.
+- Adelya: [package ROS2](ros2_ws/README.md) dan [bukti demonstrasi](docs/screenshots/).
+
+Status ini berdasarkan artefak repository, bukan penilaian individu. Integrasi fisik masih belum terverifikasi.

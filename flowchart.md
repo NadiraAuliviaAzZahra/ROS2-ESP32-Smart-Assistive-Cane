@@ -81,3 +81,8 @@ bergantung pada koneksi ROS2 maupun dashboard.
 
 Penanganan data tidak valid dan gangguan komunikasi
 akan disesuaikan dengan implementasi hardware dan ROS2.
+
+
+## Pembaruan status (27 Desember 2026)
+
+Source code firmware, package ROS2 dan dashboard telah tersedia. Diagram/panduan tetap menjelaskan rancangan sistem; demonstrasi serial virtual dan dashboard Demo terdokumentasi, sedangkan integrasi ESP32 fisik dan Live WebSocket belum terverifikasi. Lihat [hasil pengujian](test_results.md) dan [kendala](docs/troubleshooting.md).

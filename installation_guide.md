@@ -1,98 +1,81 @@
-# Installation Guide
+# Panduan Instalasi dan Menjalankan Sistem
 
-## 1. System Requirements
+Panduan diselaraskan dengan source code repository per 27 Desember 2026. Pengujian fisik dan koneksi Live masih menunggu bukti. Nadira tidak perlu menginstal ROS2 untuk mengunggah dokumentasi ini.
 
-### Hardware
+## 1. Hardware ESP32
 
-- ESP32
-- Sensor ultrasonik
-- Sensor air
-- Buzzer
-- Motor getar
-- Rangkaian pendukung
-- Sumber daya yang sesuai
-- Kabel USB
+Baca [panduan hardware](hardware/README.md), [daftar komponen](hardware/components.md), [konfigurasi pin](hardware/pin_configuration.md), dan [skematik](hardware/schematic.png). Pastikan level tegangan, driver motor, arus dan sumber daya diverifikasi sebelum perakitan. Gunakan Arduino IDE 2.x dan board ESP32 yang sesuai; buka `hardware/smart_cane.ino`, pilih board dan port, Verify, Upload, lalu periksa Serial Monitor 115200 baud. Tutup Serial Monitor sebelum membuka port di ROS2. Ini prosedur rancangan, bukan bukti bahwa ESP32 telah diuji.
 
-### Software
+## 2. Instalasi ROS2 Jazzy pada Ubuntu 24.04
 
-- Ubuntu 24.04
-- ROS2 Jazzy
-- Python 3
-- PySerial
-- Arduino IDE
-- Rosbridge Server
-- Web browser
-
-## 2. Hardware Setup
-
-1. Verifikasi tipe dan spesifikasi komponen.
-2. Rakit komponen sesuai skematik yang telah diperiksa.
-3. Periksa kompatibilitas tegangan dan sumber daya.
-4. Upload program ESP32 melalui Arduino IDE.
-5. Hubungkan ESP32 dengan komputer melalui USB.
-6. Periksa komunikasi serial pada baud rate 115200.
-
-Konfigurasi pin dan skematik final akan ditambahkan
-setelah rancangan hardware selesai.
-
-## 3. ROS2 Setup
-
-Panduan instalasi resmi:
-
-https://docs.ros.org/en/jazzy/Installation.html
-
-Setelah ROS2 Jazzy terinstal, aktifkan environment:
+Ikuti [instalasi resmi ROS2 Jazzy](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html) untuk locale, repositori paket dan instalasi ROS2 desktop. Setelah instalasi:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-```
-
-Instal dependensi komunikasi:
-
-```bash
 sudo apt update
-sudo apt install python3-serial
-sudo apt install ros-jazzy-rosbridge-server
+sudo apt install python3-colcon-common-extensions python3-serial ros-jazzy-rosbridge-server ros-jazzy-rqt-graph tree
 ```
 
-Setelah source code ROS2 tersedia, lakukan build
-dari direktori ros2_ws:
+Unduh repository (Code → Download ZIP) atau clone, kemudian ekstrak. Pada contoh berikut, direktori repository dianggap `~/ROS2-ESP32-Smart-Assistive-Cane`; sesuaikan dengan nama folder hasil ekstraksi.
+
+## 3. Membuat workspace dan package (reproduksi dari awal)
+
+Pada workspace baru yang kosong:
 
 ```bash
-colcon build --symlink-install
+mkdir -p ~/smart_cane_reproduction/src
+cd ~/smart_cane_reproduction/src
+ros2 pkg create --build-type ament_python smart_cane --dependencies rclpy std_msgs
+```
+
+Salin empat program node dari [folder Python](ros2_ws/src/smart_cane/smart_cane/), launch file, resource, `setup.py`, `setup.cfg` dan `package.xml` dari [package](ros2_ws/src/smart_cane/). `setup.py` mendaftarkan executable melalui `console_scripts`; node menggunakan rclpy dan tipe pesan std_msgs. Jika menggunakan ZIP proyek, package sudah tersedia: jangan membuat ulang di lokasi yang sama.
+
+## 4. Build package dari repository
+
+```bash
+cd ~/ROS2-ESP32-Smart-Assistive-Cane/ros2_ws
+source /opt/ros/jazzy/setup.bash
+colcon build --packages-select smart_cane
 source install/setup.bash
+ros2 pkg executables smart_cane
+tree src/smart_cane
 ```
 
-Perintah menjalankan node akan ditambahkan setelah
-package ROS2 selesai dikembangkan.
+## 5. Jalankan demonstrasi tanpa hardware
 
-## 4. Rosbridge Setup
+Pada setiap terminal baru, jalankan `source /opt/ros/jazzy/setup.bash`, masuk ke `ros2_ws`, lalu `source install/setup.bash`.
 
-Jalankan rosbridge WebSocket:
+| Terminal | Perintah |
+|---|---|
+| 1 | `ros2 run smart_cane dummy_publisher` |
+| 2 | `ros2 run smart_cane safety_processor` |
+| 3 | `ros2 run smart_cane monitoring_subscriber` |
+| 4 (opsional) | `ros2 launch rosbridge_server rosbridge_websocket_launch.xml` |
+| 5 | `ros2 run rqt_graph rqt_graph` |
+
+Dummy publisher mengirim empat pasangan data (100/40 cm, false/true) setiap 2 detik. Safety processor menerbitkan status setiap 0,5 detik; monitoring subscriber menampilkan status ke terminal. RQT Graph: gunakan Nodes/Topics (all), refresh, pastikan semua node/topik terlihat. Periksa juga `ros2 node list`, `ros2 topic list`, `ros2 topic echo /smart_cane/danger_level`.
+
+## 6. Demonstrasi input serial virtual
+
+Hentikan dummy publisher dahulu. Dari workspace jalankan `python3 tools/serial_dummy_device.py` pada terminal baru. Catat port `/dev/pts/...` yang tercetak. Pada terminal ROS2 terpisah jalankan, dengan contoh port yang harus diganti:
 
 ```bash
-ros2 launch rosbridge_server rosbridge_websocket_launch.xml
+ros2 run smart_cane sensor_publisher --ros-args -p serial_port:=/dev/pts/3
 ```
 
-Alamat koneksi lokal:
+Processor dan subscriber tetap aktif. Mode ini bukan pengujian perangkat ESP32 fisik. Untuk ESP32 fisik, setelah rangkaian diverifikasi, ganti port virtual dengan port USB aktual, misalnya `/dev/ttyUSB0`. Launch gabungan tersedia melalui `ros2 launch smart_cane smart_cane_launch.py` (port default `/dev/ttyUSB0`); hentikan semua node manual dahulu karena launch ini sudah menjalankan publisher, processor, subscriber, dan rosbridge.
 
-```text
-ws://localhost:9090
-```
+## 7. Dashboard
 
-## 5. Dashboard Setup
+Mode Demo: buka `dashboard/index.html` di browser. Mode Live: dari root repository jalankan `python3 -m http.server 8080 --directory dashboard`, buka `http://localhost:8080`. Jalankan rosbridge dan node seperti di atas. Pilih Live dan hubungkan `ws://localhost:9090` (komputer sama) atau `ws://IP-KOMPUTER-ROS2:9090` (LAN tepercaya). Jangan mengekspos rosbridge ke internet publik. GitHub Pages HTTPS dapat memblokir koneksi WS tanpa TLS; gunakan server lokal untuk uji Live. Lihat [panduan dashboard](dashboard/README.md).
 
-Setelah source code dashboard tersedia:
+## 8. Verifikasi dan troubleshooting
 
-1. Buka folder dashboard.
-2. Buka index.html menggunakan web browser.
-3. Pilih Demo Mode untuk simulasi.
-4. Pilih Live Mode untuk koneksi ROS2.
-5. Masukkan alamat WebSocket yang sesuai.
-6. Hubungkan dashboard.
+- [Bukti tree package](docs/screenshots/package_structure.png)
+- [RQT Graph yang tersedia](docs/screenshots/rqt_graph.png) — belum menampilkan monitoring subscriber.
+- [Bukti output subscriber](docs/screenshots/classification_test.png)
+- [Bukti serial virtual](docs/screenshots/serial_test.png)
+- [Kendala dan troubleshooting](docs/troubleshooting.md)
+- [Panduan lengkap ROS2 anggota](ros2_ws/README.md)
 
-## 6. Status Panduan
-
-Panduan ini merupakan rancangan awal instalasi.
-Perintah dan dependensi akan diverifikasi setelah
-source code seluruh anggota tersedia.
+Catat hasil aktual saat menjalankan sistem; jangan menggunakan data simulasi sebagai pengukuran fisik.

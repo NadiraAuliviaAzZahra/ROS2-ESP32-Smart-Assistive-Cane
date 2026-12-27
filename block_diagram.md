@@ -70,3 +70,8 @@ tanpa koneksi ROS2 dan dashboard.
 
 Diagram merupakan rancangan pengembangan sistem
 dan belum menunjukkan hasil verifikasi integrasi.
+
+
+## Pembaruan status (27 Desember 2026)
+
+Source code firmware, package ROS2 dan dashboard telah tersedia. Diagram/panduan tetap menjelaskan rancangan sistem; demonstrasi serial virtual dan dashboard Demo terdokumentasi, sedangkan integrasi ESP32 fisik dan Live WebSocket belum terverifikasi. Lihat [hasil pengujian](test_results.md) dan [kendala](docs/troubleshooting.md).

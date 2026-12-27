@@ -1,119 +1,71 @@
-# System Test Results
+# Hasil Pengujian dan Evaluasi
 
-## Smart Assistive Cane
+> Status 27 Desember 2026 — bukti dari repository anggota dan pengujian tambahan dengan mock. Tidak ada klaim pengujian fisik ESP32 atau koneksi Live yang belum dibuktikan.
 
-## 1. Tujuan Pengujian
+## 1. Evaluasi prototipe sebelumnya
 
-Pengujian bertujuan mengevaluasi rancangan sistem
-deteksi rintangan, deteksi genangan air, klasifikasi
-kondisi, komunikasi ROS2, dan dashboard monitoring.
+Dokumen *Design Thinking Tongkat Adaptif Tunanetra*, Kelompok 1, fase 4 (iterasi v0.2 dan v1.0), mencatat pembacaan ultrasonik belum stabil, suara buzzer kurang jelas di lingkungan ramai, serta rangkaian awal belum praktis. Iterasi berikutnya mencantumkan umpan balik getaran dan enclosure; akurasi sensor dan kenyamanan masih perlu ditingkatkan. Rubrik fase 5 belum diisi. Tidak tersedia angka akurasi, waktu respons, atau hasil uji pengguna yang dapat dilaporkan. Prototipe tersebut menggunakan Arduino Nano, bukan ESP32.
 
-## 2. Parameter Pengujian
+## 2. Bukti pengujian dari anggota
 
-| Parameter | Nilai |
-|---|---|
-| Mikrokontroler pengembangan | ESP32 |
-| Middleware | ROS2 Jazzy |
-| Ambang jarak | 50 cm |
-| Baud rate | 115200 |
-| Format komunikasi | JSON |
-| WebSocket port | 9090 |
+| Aspek | Bukti / temuan | Status |
+|---|---|---|
+| Struktur package ROS2 | [Tree package](docs/screenshots/package_structure.png) | Terdokumentasi |
+| Publisher dan safety processor | [RQT Graph](docs/screenshots/rqt_graph.png) | Graph parsial; subscriber monitoring belum terlihat |
+| Output subscriber | [Terminal klasifikasi](docs/screenshots/classification_test.png) | CLEAR, OBSTACLE, WATER, OBSTACLE_AND_WATER terlihat |
+| Input serial virtual | [Terminal serial](docs/screenshots/serial_test.png) | Data 40 dan 100 cm serta true/false terlihat; bukan ESP32 fisik |
+| Launch / rosbridge | [Daftar node](docs/screenshots/launch_rosbridge.png) | Node rosbridge terlihat; ada peringatan nama duplikat |
+| Dashboard Demo | [Ringkasan Demo](dashboard/screenshots/01_ringkasan_demo.png) | Terdokumentasi oleh pengembang |
+| ESP32 fisik | [Dokumentasi hardware](hardware/README.md) | Belum dirakit/diuji menurut dokumentasi anggota |
+| WebSocket Live nyata | [Dokumentasi dashboard](dashboard/README.md) | Belum ada bukti pengujian end-to-end |
 
-## 3. Data Simulasi
+## 3. Pengujian fungsi klasifikasi dengan mock Python
 
-Data berikut merupakan data dummy yang disiapkan
-untuk skenario pengujian algoritma dan dashboard.
+Kode asli `safety_processor.py` dipanggil melalui callback dengan pengganti kelas pesan, clock, dan publisher. Ambang 50 cm, timeout 3 detik. Tidak menggunakan ROS2 runtime atau perangkat fisik.
 
-| No. | Jarak (cm) | Air Terdeteksi | Status yang Diharapkan |
-|---|---:|---|---|
-| 1 | 150 | False | CLEAR |
-| 2 | 100 | False | CLEAR |
-| 3 | 75 | False | CLEAR |
-| 4 | 50 | False | OBSTACLE |
-| 5 | 35 | False | OBSTACLE |
-| 6 | 20 | False | OBSTACLE |
-| 7 | 120 | True | WATER |
-| 8 | 80 | True | WATER |
-| 9 | 45 | True | OBSTACLE_AND_WATER |
-| 10 | 25 | True | OBSTACLE_AND_WATER |
-| 11 | 10 | True | OBSTACLE_AND_WATER |
-| 12 | Invalid | - | UNKNOWN |
+| ID | Jarak (cm) | Air | Target | Keluaran | Hasil |
+|---|---:|---|---|---|---|
+| C01 | 150 | false | CLEAR | CLEAR | Sesuai |
+| C02 | 51 | false | CLEAR | CLEAR | Sesuai |
+| C03 | 50 | false | OBSTACLE | OBSTACLE | Sesuai |
+| C04 | 35 | false | OBSTACLE | OBSTACLE | Sesuai |
+| C05 | 80 | true | WATER | WATER | Sesuai |
+| C06 | 50 | true | OBSTACLE_AND_WATER | OBSTACLE_AND_WATER | Sesuai |
+| C07 | 25 | true | OBSTACLE_AND_WATER | OBSTACLE_AND_WATER | Sesuai |
+| C08 | NaN | false | UNKNOWN | UNKNOWN | Sesuai |
+| C09 | -1 | false | UNKNOWN | UNKNOWN | Sesuai |
+| C10 | 100 (kedaluwarsa) | false | UNKNOWN | UNKNOWN | Sesuai |
+| C11 | 0 | false | UNKNOWN | OBSTACLE | Tidak sesuai |
 
-## 4. Distribusi Data Simulasi
-
-| Klasifikasi | Jumlah Skenario |
-|---|---:|
-| CLEAR | 3 |
-| OBSTACLE | 3 |
-| WATER | 2 |
-| OBSTACLE_AND_WATER | 3 |
-| UNKNOWN | 1 |
-| Total | 12 |
-
-## 5. Visualisasi Data Simulasi
+10 dari 11 skenario sesuai target (90,9%). Target jarak nol mengikuti kontrak hardware (`<= 0` tidak valid); implementasi ROS2 saat ini menolak nilai `< 0`. Ini tingkat kesesuaian skenario uji fungsi, bukan akurasi sensor atau persentase keselamatan.
 
 ```mermaid
 pie showData
-    title Distribusi Skenario Simulasi
-    "CLEAR" : 3
-    "OBSTACLE" : 3
-    "WATER" : 2
-    "OBSTACLE_AND_WATER" : 3
-    "UNKNOWN" : 1
+    title Kesesuaian skenario uji fungsi klasifikasi
+    "Sesuai" : 10
+    "Tidak sesuai" : 1
 ```
 
-## 6. Skenario Pengujian Fungsional
+[Script Python](tests/classification_mock_test.py) · [Log hasil](tests/evidence/classification_mock.txt)
 
-| No. | Pengujian | Hasil yang Diharapkan | Status Aktual |
-|---|---|---|---|
-| 1 | Sensor ultrasonik | Jarak objek terbaca | Menunggu pengujian |
-| 2 | Sensor air | Keberadaan air terdeteksi | Menunggu pengujian |
-| 3 | Buzzer | Peringatan suara aktif | Menunggu pengujian |
-| 4 | Motor getar | Peringatan getaran aktif | Menunggu pengujian |
-| 5 | Serial ESP32 | Data JSON terkirim | Menunggu pengujian |
-| 6 | ROS2 Publisher | Data dipublikasikan | Menunggu pengujian |
-| 7 | ROS2 Subscriber | Data diterima | Menunggu pengujian |
-| 8 | Safety Processor | Klasifikasi sesuai | Menunggu pengujian |
-| 9 | Rosbridge | WebSocket terhubung | Menunggu pengujian |
-| 10 | Dashboard | Informasi sensor tampil | Menunggu pengujian |
-| 11 | Gangguan koneksi | Status UNKNOWN | Menunggu pengujian |
+## 4. Pengujian callback dashboard dengan mock JavaScript
 
-## 7. Analisis Data Simulasi
+Enam skenario: penerimaan CLEAR, OBSTACLE, WATER, OBSTACLE_AND_WATER, UNKNOWN, dan event koneksi ditutup. Keenam skenario sesuai target. Status berasal dari pesan sintetis, bukan hasil klasifikasi ROS2 yang berjalan. DOM dan ROSLIB diganti mock, rendering diganti penampung data.
 
-Dataset simulasi terdiri atas 12 skenario yang
-mencakup lima klasifikasi kondisi sistem.
+[Detail tabel dan prosedur integrasi](tests/integration_test.md) · [Script](tests/dashboard_mock_test.cjs) · [Log](tests/evidence/dashboard_mock.txt)
 
-Ambang jarak 50 cm digunakan sebagai parameter
-awal untuk menentukan keberadaan rintangan.
+## 5. Rencana pengujian lanjutan
 
-Kombinasi data jarak dan status sensor air digunakan
-sebagai dasar klasifikasi kondisi.
+| Pengujian | Kriteria penerimaan | Hasil aktual |
+|---|---|---|
+| ESP32 dan sensor | JSON valid pada baud 115200; peringatan lokal sesuai rancangan | Belum diuji |
+| ROS2 ke dashboard Live | Ketiga topic diterima melalui WebSocket nyata | Belum dibuktikan |
+| Integrasi lengkap | Sensor fisik menghasilkan status pada terminal dan dashboard | Belum diuji |
+| RQT Graph lengkap | Publisher, safety processor, monitoring subscriber dan topik terlihat | Perlu screenshot tambahan |
+| Jarak nol dan timeout | UNKNOWN sesuai kontrak | Perbaikan dan uji ulang diperlukan |
 
-Data ini dapat digunakan sebagai acuan pengujian
-algoritma ROS2 dan dashboard monitoring.
+## 6. Kesimpulan
 
-## 8. Dokumentasi Pengujian Aktual
+Bukti anggota mendukung demonstrasi ROS2 menggunakan data dummy/serial virtual dan dashboard Demo. Pengujian fungsi tambahan mengonfirmasi 10/11 skenario klasifikasi serta 6/6 skenario callback dashboard. Pengujian fisik ESP32, pengukuran performa sensor, dan koneksi Live penuh belum dapat disimpulkan. Sistem tetap prototipe akademis, bukan alat bantu yang telah divalidasi keselamatannya.
 
-Dokumentasi berikut akan ditambahkan setelah
-implementasi dan pengujian selesai:
-
-- Dokumentasi hardware.
-- Screenshot serial monitor.
-- Screenshot terminal ROS2.
-- Screenshot dashboard.
-- Hasil pengujian integrasi sistem.
-
-## 9. Kesimpulan Sementara
-
-Dataset simulasi telah disiapkan untuk mencakup
-seluruh kategori klasifikasi yang direncanakan.
-
-Keberhasilan implementasi, akurasi sensor,
-keandalan komunikasi, dan performa sistem
-belum dapat disimpulkan sebelum pengujian aktual.
-
-## Disclaimer
-
-Seluruh angka pada bagian data simulasi merupakan
-data dummy, bukan hasil pengukuran sensor fisik
-atau bukti keberhasilan implementasi ESP32 dan ROS2.
+Lihat [catatan kendala](docs/troubleshooting.md) dan [template pengujian](tests/testing_template.md).
