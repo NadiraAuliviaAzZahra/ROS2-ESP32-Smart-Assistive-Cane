@@ -71,6 +71,10 @@ Kelima kategori status teramati pada output subscriber. Jumlah kemunculan bukan 
 
 [Program keyboard](ros2_ws/tools/keyboard_publisher.py) · [Log aktual](tests/evidence/keyboard_test.txt) · [Screenshot ringkasan log](docs/screenshots/keyboard_test.png.jpeg).
 
+### Retest tambahan melalui Codespaces (28 Desember 2026)
+
+Pada repository pendamping, pengujian ulang keyboard menampilkan kelima kategori status dan RQT virtual mode dummy menampilkan tiga node utama. Retest ini menggunakan salinan sebelum perbaikan validasi jarak nol; bukti uji jarak nol dan LIVE pada repository asli tetap menjadi acuan versi terbaru. [Log retest](https://github.com/NadiraAuliviaAzZahra/Smart-Assistive-Cane/blob/cdbb6a5/tests/evidence/keyboard_retest.txt) · [RQT virtual](https://github.com/NadiraAuliviaAzZahra/Smart-Assistive-Cane/blob/cdbb6a5/docs/screenshots/rqt_graph_retest.png) · [Panduan Docker](docker_codespaces_guide.md).
+
 ## 5. Pengujian integrasi dashboard LIVE
 
 Pengujian dilakukan pada ROS2 Jazzy di Ubuntu WSL2 menggunakan dummy publisher, safety processor, monitoring subscriber, dan rosbridge WebSocket port 9090. Dashboard dijalankan melalui HTTP server port 8000.

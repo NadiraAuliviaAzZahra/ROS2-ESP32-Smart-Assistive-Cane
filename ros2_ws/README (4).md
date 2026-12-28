@@ -288,7 +288,7 @@ Pengujian koneksi dashboard secara langsung perlu dilakukan bersama pengembang d
 - Pengujian launch file: selesai.
 - Instalasi dan pengaktifan rosbridge: selesai.
 - Pengujian ESP32 fisik: belum dilakukan.
-- Pengujian integrasi dashboard: menunggu pengujian bersama.
+- Pengujian integrasi dashboard: berhasil dengan data simulasi ROS2 melalui rosbridge.
 
 ## 15. Referensi
 
@@ -301,7 +301,7 @@ Pengujian koneksi dashboard secara langsung perlu dilakukan bersama pengembang d
 ![Struktur package](../docs/screenshots/package_structure.png)
 
 ### RQT Graph
-![RQT Graph](../docs/screenshots/rqt_graph.png)
+![RQT Graph](../docs/screenshots/rqt_graph_complete.png)
 
 ### Hasil Pengujian Klasifikasi
 ![Pengujian klasifikasi](../docs/screenshots/classification_test.png)
@@ -316,3 +316,8 @@ Pengujian koneksi dashboard secara langsung perlu dilakukan bersama pengembang d
 ## Catatan evaluasi akhir
 
 Dokumentasi terbaru tersedia pada [README ROS2 utama](README.md), [troubleshooting](../docs/troubleshooting.md), dan [hasil evaluasi](../test_results.md).
+
+
+## Alternatif Docker dan keyboard
+
+Lihat [panduan Docker dan Codespaces](../docker_codespaces_guide.md) untuk build, input keyboard (`tools/keyboard_publisher.py`, dijalankan dengan `python3` menggunakan rclpy), dan RQT virtual.

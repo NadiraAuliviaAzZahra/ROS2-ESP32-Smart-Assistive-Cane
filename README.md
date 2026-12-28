@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="banner.png" alt="Smart Assistive Cane Banner" width="100%">
+  <img src="docs/readme-assets/hero.png" alt="Smart Assistive Cane — Medical Robotics Final Project 2026" width="100%">
 </p>
 
 <h1 align="center">SMART ASSISTIVE CANE</h1>
@@ -13,12 +13,22 @@
   <img src="https://img.shields.io/badge/ESP32-E7352C?style=for-the-badge&logo=espressif&logoColor=white">
   <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white">
   <img src="https://img.shields.io/badge/Arduino-00979D?style=for-the-badge&logo=arduino&logoColor=white">
+  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white">
+  <img src="https://img.shields.io/badge/GitHub-Codespaces-181717?style=for-the-badge&logo=github&logoColor=white">
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Field-Medical_Robotics-00796B?style=flat-square">
   <img src="https://img.shields.io/badge/Category-Assistive_Technology-1565C0?style=flat-square">
   <img src="https://img.shields.io/badge/Status-Prototype_Testing-orange?style=flat-square">
+</p>
+
+<p align="center">
+  <a href="installation_guide.md"><img src="docs/readme-assets/nav-install.png" alt="Instalasi ROS2: Workspace, build, dan node" width="47%"></a>
+  <a href="docker_codespaces_guide.md"><img src="docs/readme-assets/nav-docker.png" alt="Docker & Codespaces: Alternatif runtime berbasis cloud" width="47%"></a>
+  <br>
+  <a href="system_architecture.md"><img src="docs/readme-assets/nav-architecture.png" alt="Arsitektur Sistem: Node, topic, dan komunikasi" width="47%"></a>
+  <a href="dashboard/README.md"><img src="docs/readme-assets/nav-dashboard.png" alt="Dashboard Monitoring: Mode Demo dan Live ROS2" width="47%"></a>
 </p>
 
 ---
@@ -59,11 +69,14 @@ Muhammad Wildan Gifari, S.T., M.Sc., Ph.D.
 - [Pengujian Sistem](#pengujian-sistem)
 - [Kendala dan Troubleshooting](#kendala-dan-troubleshooting)
 - [Keterbatasan Sistem](#keterbatasan-sistem)
+- [Timeline Proyek](#timeline-proyek)
 - [Status Pengembangan](#status-pengembangan)
 - [Kontribusi Anggota](#kontribusi-anggota)
 - [Referensi](#referensi)
 
 ---
+
+<p align="center"><img src="docs/readme-assets/section-project.png" alt="01 — PROJECT OVERVIEW" width="100%"></p>
 
 ## Deskripsi Proyek
 
@@ -113,6 +126,8 @@ Integrasi ESP32 dan ROS2 diusulkan untuk mendukung pengolahan data sensor secara
 
 ## Dokumentasi Prototipe
 
+<p align="center"><img src="banner.png" alt="Ilustrasi konsep Smart Assistive Cane" width="100%"></p>
+
 <p align="center">
   <img src="prototype.png" alt="Visualisasi Prototipe Smart Assistive Cane" width="300">
 </p>
@@ -144,6 +159,8 @@ Banner dan visualisasi prototipe telah disunting dengan bantuan AI untuk kebutuh
 
 Fitur-fitur tersebut merupakan target pengembangan sistem.
 
+<p align="center"><img src="docs/readme-assets/section-architecture.png" alt="02 — SYSTEM ARCHITECTURE" width="100%"></p>
+
 ## Arsitektur Sistem
 
 ```mermaid
@@ -161,9 +178,17 @@ flowchart LR
     T --> R[Rosbridge]
     H --> R
     R --> W[Dashboard web]
+    classDef hardware fill:#E0F2F1,stroke:#087F8C,color:#102D50,stroke-width:1.5px;
+    classDef input fill:#E3EEFB,stroke:#174A7E,color:#102D50,stroke-width:1.5px;
+    classDef topic fill:#EAEAFB,stroke:#5267AA,color:#24284B,stroke-width:1.5px;
+    classDef output fill:#E1F3E9,stroke:#29846A,color:#123E30,stroke-width:1.5px;
+    class U,E,L hardware;
+    class P,D,K input;
+    class T,H topic;
+    class S,M,O,R,W output;
 ```
 
-Publisher serial, dummy, dan keyboard merupakan pilihan alternatif, bukan dijalankan bersamaan. Monitoring subscriber menampilkan status ke terminal sebagai output layar. Peringatan lokal tidak bergantung pada ROS2/dashboard. Jalur ESP32 fisik dan Live WebSocket belum diverifikasi penuh.
+Publisher serial, dummy, dan keyboard merupakan pilihan alternatif, bukan dijalankan bersamaan. Monitoring subscriber menampilkan status ke terminal sebagai output layar. Peringatan lokal tidak bergantung pada ROS2/dashboard. Integrasi dashboard LIVE melalui rosbridge sudah diuji menggunakan data simulasi ROS2; jalur ESP32 fisik belum diuji.
 
 [Lihat diagram blok](block_diagram.md) · [Arsitektur teknis](system_architecture.md)
 
@@ -204,6 +229,18 @@ flowchart TD
     O --> P
     P --> Q[Perbarui Dashboard]
     Q --> C
+    classDef process fill:#E3EEFB,stroke:#174A7E,color:#102D50;
+    classDef decision fill:#EAEAFB,stroke:#5267AA,color:#24284B;
+    classDef danger fill:#FBE8E3,stroke:#B4533A,color:#64251C;
+    classDef water fill:#DFF3F7,stroke:#087F8C,color:#104C59;
+    classDef clear fill:#E1F3E9,stroke:#29846A,color:#123E30;
+    classDef unknown fill:#F0F1F3,stroke:#637083,color:#28323E;
+    class A,B,C,P,Q process;
+    class D,F,G,H decision;
+    class I,J,M danger;
+    class K water;
+    class L,N clear;
+    class E,O unknown;
 ```
 
 ---
@@ -241,6 +278,8 @@ Konfigurasi pin, tipe sensor, driver aktuator, dan sumber daya ESP32 akan disesu
 | GitHub | Pengelolaan source code dan dokumentasi |
 
 ---
+
+<p align="center"><img src="docs/readme-assets/section-data.png" alt="03 — DATA & ROS2 TOPICS" width="100%"></p>
 
 ## Komunikasi Data
 
@@ -288,28 +327,41 @@ Status CLEAR tidak menjamin bahwa seluruh lingkungan bebas dari bahaya.
 
 ---
 
+<p align="center"><img src="docs/readme-assets/section-dashboard.png" alt="04 — MONITORING INTERFACE" width="100%"></p>
+
 ## Dashboard Monitoring
 
-Dashboard HTML/CSS/JavaScript tersedia dalam mode Demo dan Live ROS2. Mode Demo menggunakan data sintetis; Live membutuhkan rosbridge pada port 9090. Koneksi Live nyata belum terdokumentasi berhasil.
+Dashboard HTML/CSS/JavaScript tersedia dalam mode Demo dan Live ROS2. Mode Demo menggunakan data sintetis; Live membutuhkan rosbridge pada port 9090. Koneksi LIVE melalui rosbridge telah diuji menggunakan data simulasi ROS2, bukan sensor ESP32 fisik.
 
 ![Dashboard Demo](dashboard/screenshots/01_ringkasan_demo.png)
 
 [Source code dan cara membuka dashboard](dashboard/README.md) · [Grafik](dashboard/screenshots/02_grafik_realtime.png) · [Riwayat](dashboard/screenshots/03_riwayat_deteksi.png) · [Statistik](dashboard/screenshots/04_statistik.png)
 
+<p align="center"><img src="docs/readme-assets/section-installation.png" alt="05 — INSTALLATION & EXECUTION" width="100%"></p>
+
 ## Panduan Instalasi dan Penggunaan
+
+> [!TIP]
+> Belum memiliki ROS2 di laptop? Ikuti [panduan Docker dan GitHub Codespaces](docker_codespaces_guide.md).
 
 | Dokumen | Isi |
 |---|---|
 | [Panduan instalasi lengkap](installation_guide.md) | Instalasi ROS2, workspace, pembuatan package, build dan menjalankan node |
+| [Docker dan GitHub Codespaces](docker_codespaces_guide.md) | Alternatif runtime ROS2 berbasis cloud, keyboard dan RQT virtual |
+| [Timeline proyek](docs/timeline.md) | Riwayat dan rencana finalisasi |
 | [Hardware](hardware/README.md) | Firmware, skematik, konfigurasi pin, pemasangan |
 | [ROS2 workspace](ros2_ws/README.md) | Empat node, launch file, serial virtual dan rosbridge |
 | [Panduan pengguna](user_guide.md) | Pengoperasian dan interpretasi status |
 | [Flowchart](flowchart.md) | Rancangan algoritma |
 | [Project overview](docs/project_overview.md) | Latar belakang dan lingkup pengembangan |
 
+<p align="center"><img src="docs/readme-assets/section-testing.png" alt="06 — TESTING & VALIDATION" width="100%"></p>
+
 ## Pengujian Sistem
 
 ### Pengujian ROS2 dengan input keyboard
+
+Keyboard publisher berada di `ros2_ws/tools/keyboard_publisher.py`, di luar executable package utama. Program menggunakan `rclpy` dan `std_msgs` (`Float32`, `Bool`) sehingga tetap merupakan node ROS2 meskipun dijalankan dengan `python3`, bukan `ros2 run` (belum terdaftar pada `console_scripts` di `setup.py`). Gunakan sebagai pengganti dummy publisher. Lihat [panduan Docker](docker_codespaces_guide.md).
 
 Demonstrasi tambahan menggunakan ROS2 Jazzy di GitHub Codespaces melalui Docker. Package `smart_cane` berhasil dibangun (`1 package finished`). Input jarak (cm) dan status air (0/1) dimasukkan melalui keyboard; node `keyboard_publisher` menerbitkan kedua topic sensor, `safety_processor` mengklasifikasikan data, dan `monitoring_subscriber` menampilkan status di terminal.
 
@@ -365,6 +417,8 @@ Dashboard berhasil menerima data simulasi ROS2 melalui rosbridge WebSocket pada 
 
 [Koneksi LIVE](docs/screenshots/dashboard_live_connection.png) · [Tanpa data sensor](docs/screenshots/dashboard_sensor_timeout.png) · [Koneksi terputus](docs/screenshots/dashboard_disconnected.png)
 
+<p align="center"><img src="docs/readme-assets/section-troubleshooting.png" alt="07 — TROUBLESHOOTING" width="100%"></p>
+
 ## Kendala dan Troubleshooting
 
 Temuan terdokumentasi meliputi ketidakstabilan sensor prototipe awal, peringatan node duplikat, dan validasi jarak nol yang telah diperbaiki serta diuji ulang.
@@ -382,6 +436,12 @@ Temuan terdokumentasi meliputi ketidakstabilan sensor prototipe awal, peringatan
 
 ---
 
+<p align="center"><img src="docs/readme-assets/section-timeline.png" alt="08 — DEVELOPMENT PROGRESS" width="100%"></p>
+
+## Timeline Proyek
+
+Lihat [timeline proyek](docs/timeline.md).
+
 ## Status Pengembangan
 
 - [x] Prototipe awal Arduino Nano tersedia
@@ -392,12 +452,14 @@ Temuan terdokumentasi meliputi ketidakstabilan sensor prototipe awal, peringatan
 - [x] Dashboard dan dokumentasi Demo tersedia
 - [x] Pengujian fungsi tambahan dengan mock
 - [x] Demonstrasi ROS2 dengan input keyboard dan output terminal
-- [x] RQT Graph lengkap
+- [x] Panduan Docker dan Codespaces, termasuk RQT virtual
 - [ ] Verifikasi node duplikat
 - [x] Perbaikan validasi jarak nol dan uji ulang
 - [x] Pengujian dashboard LIVE dengan data simulasi ROS2
 - [ ] Pengujian integrasi ESP32 fisik
 - [ ] Verifikasi akses repository bagi dosen
+
+<p align="center"><img src="docs/readme-assets/section-team.png" alt="09 — TEAM CONTRIBUTIONS" width="100%"></p>
 
 ## Kontribusi Anggota
 
@@ -430,7 +492,7 @@ Temuan terdokumentasi meliputi ketidakstabilan sensor prototipe awal, peringatan
 - Konfigurasi rosbridge.
 - Integrasi dan pengujian ROS2.
 
-Pembagian tanggung jawab di atas didukung oleh file yang telah tersedia dalam repository. Pengujian fisik dan integrasi Live masih merupakan pekerjaan lanjutan. [Dokumentasi kontribusi](CONTRIBUTIONS.md).
+Pembagian tanggung jawab di atas didukung oleh file yang telah tersedia dalam repository. Pengujian ESP32 fisik masih merupakan pekerjaan lanjutan; integrasi LIVE dengan data simulasi telah terdokumentasi. [Dokumentasi kontribusi](CONTRIBUTIONS.md).
 
 ## Referensi
 
@@ -441,13 +503,13 @@ Pembagian tanggung jawab di atas didukung oleh file yang telah tersedia dalam re
 5. [ROSLIB.js](https://github.com/RobotWebTools/roslibjs)
 6. [PySerial Documentation](https://pyserial.readthedocs.io/)
 7. Dokumen proyek sebelumnya: Design Thinking Tongkat Adaptif Tunanetra.
+8. [Docker Documentation](https://docs.docker.com/)
+9. [GitHub Codespaces Documentation](https://docs.github.com/en/codespaces)
 
 ---
 
 <p align="center">
-  <b>SMART ASSISTIVE CANE</b><br>
-  Assistive Robotics and Medical Technology<br>
-  Medical Robotics Final Project
+  <img src="docs/readme-assets/footer.png" alt="Smart Assistive Cane — Assistive Robotics and Medical Technology" width="100%">
 </p>
 
 <p align="center">

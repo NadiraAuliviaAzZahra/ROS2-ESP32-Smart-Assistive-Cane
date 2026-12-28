@@ -288,7 +288,7 @@ Pengujian koneksi dashboard secara langsung perlu dilakukan bersama pengembang d
 - Pengujian launch file: selesai.
 - Instalasi dan pengaktifan rosbridge: selesai.
 - Pengujian ESP32 fisik: belum dilakukan.
-- Pengujian integrasi dashboard: menunggu pengujian bersama.
+- Pengujian integrasi dashboard: berhasil dengan data simulasi ROS2 melalui rosbridge.
 
 ## 15. Referensi
 
@@ -331,4 +331,7 @@ Integrasi dashboard melalui rosbridge WebSocket port 9090 berhasil diuji menggun
 
 Pengujian integrasi ESP32 dan sensor fisik masih diperlukan.
 
-Pengujian integrasi ESP32 dan sensor fisik masih diperlukan.
+
+## Alternatif Docker dan keyboard
+
+Lihat [panduan Docker dan Codespaces](../docker_codespaces_guide.md) untuk build, input keyboard (`tools/keyboard_publisher.py`, dijalankan dengan `python3` menggunakan rclpy), dan RQT virtual.

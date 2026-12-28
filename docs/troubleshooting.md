@@ -12,6 +12,10 @@ Catatan ini membedakan temuan yang tercatat dari tindakan yang masih diusulkan; 
 | K06 | Pengujian awal jarak 0 cm menghasilkan OBSTACLE | Perbaiki validasi jarak pada safety_processor.py agar nilai nol menghasilkan UNKNOWN | Selesai pada safety processor; mock test 11/11 PASS dan [bukti runtime](screenshots/zero_distance_output.png) |
 | K07 | Live WebSocket sebelumnya belum diuji | Jalankan rosbridge port 9090 dan hubungkan dashboard dalam mode LIVE ROS2 | Berhasil menggunakan data simulasi; [bukti koneksi](screenshots/dashboard_live_connection.png) |
 
+| K08 | Pada retest Codespaces, safety processor belum muncul saat pengecekan pertama | Ulangi `ros2 node list` setelah discovery | Teratasi pada retest |
+| K09 | RQT virtual kosong atau jendela kecil | Gunakan Xvfb, perbesar jendela dengan xdotool, pilih Nodes/Topics (all), sesuaikan filter dan refresh | Teratasi pada repo pendamping; [panduan](../docker_codespaces_guide.md#5-rqt-graph-melalui-layar-virtual) |
+| K10 | `docker: command not found` saat menyalin screenshot dari terminal container | Jalankan `docker cp` dari terminal bash host Codespaces | Teratasi pada retest |
+
 ## Panduan jika terjadi kendala tambahan
 
 | Gejala | Pemeriksaan |

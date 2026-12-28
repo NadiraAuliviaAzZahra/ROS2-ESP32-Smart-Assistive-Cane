@@ -1,6 +1,6 @@
 # Panduan Instalasi dan Menjalankan Sistem
 
-Panduan diselaraskan dengan source code repository per 27 Desember 2026. Pengujian fisik dan koneksi Live masih menunggu bukti. Nadira tidak perlu menginstal ROS2 untuk mengunggah dokumentasi ini.
+Panduan diselaraskan dengan snapshot 28 Desember 2026. Dashboard LIVE telah diuji dengan data simulasi ROS2; ESP32 fisik belum diuji. Untuk menjalankan ROS2 tanpa instalasi lokal, lihat [panduan Docker dan Codespaces](docker_codespaces_guide.md).
 
 ## 1. Hardware ESP32
 

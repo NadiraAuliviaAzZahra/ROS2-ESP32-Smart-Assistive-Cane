@@ -40,14 +40,14 @@ node tests/dashboard_mock_test.cjs
 ## 3. Bukti pengujian yang sudah tersedia
 
 - [Struktur package ROS2](../docs/screenshots/package_structure.png)
-- [RQT Graph](../docs/screenshots/rqt_graph.png)
+- [RQT Graph](../docs/screenshots/rqt_graph_complete.png)
 - [Pengujian klasifikasi](../docs/screenshots/classification_test.png)
 - [Pengujian serial virtual](../docs/screenshots/serial_test.png)
 - [Launch dan rosbridge](../docs/screenshots/launch_rosbridge.png)
 - [Dashboard Demo](../dashboard/screenshots/01_ringkasan_demo.png)
 - [Dokumentasi hardware](../hardware/README.md)
 
-## 4. Prosedur integrasi ROS2 dan dashboard (belum diverifikasi langsung)
+## 4. Prosedur integrasi ROS2 dan dashboard
 
 Pada komputer ROS2 Jazzy, buka terminal baru untuk masing-masing perintah setelah workspace dibangun dan environment diaktifkan sesuai [panduan ROS2](../ros2_ws/README.md).
 
@@ -66,14 +66,17 @@ Untuk pengujian ESP32 fisik, hentikan dummy publisher dan ganti dengan sensor pu
 
 ## 5. Temuan dan batasan
 
-- Pemeriksaan kode menemukan perbedaan validasi jarak: dokumentasi hardware menandai jarak <= 0 sebagai tidak valid, sedangkan sensor publisher, safety processor dan fungsi klasifikasi lokal dashboard menggunakan kondisi < 0. Perlu diselaraskan dan diuji ulang oleh pengembang.
-- Pengujian langsung browser dalam lingkungan pemeriksaan terhalang kebijakan navigasi; hasil mock di atas tidak menggantikannya.
-- Pengujian serial virtual dan dashboard Demo sudah didokumentasikan oleh anggota kelompok. Integrasi ROS2–dashboard melalui WebSocket nyata dan pengujian ESP32 fisik masih memerlukan pelaksanaan dan bukti aktual.
+- Pemeriksaan kode menemukan perbedaan validasi jarak: dokumentasi hardware menandai jarak <= 0 sebagai tidak valid, sedangkan sensor publisher, safety processor dan fungsi klasifikasi lokal dashboard menggunakan kondisi < 0. Pada snapshot terbaru safety processor sudah menggunakan `<= 0`; mock test 11/11 PASS dan uji runtime jarak nol menghasilkan UNKNOWN. Validasi pada sensor publisher dan fungsi lokal dashboard masih perlu ditinjau.
+- Pengujian mock tidak menggantikan pengujian browser; bukti browser LIVE terpisah tersedia pada hasil pengujian.
+- Pengujian serial virtual dan dashboard Demo sudah didokumentasikan oleh anggota kelompok. Integrasi ROS2–dashboard melalui WebSocket telah diuji dengan data simulasi; pengujian ESP32 fisik masih diperlukan.
 - Status CLEAR tidak menjamin lingkungan bebas bahaya.
 
 ## 6. Kesimpulan sementara
 
-Kontrak pesan antarmodul sesuai berdasarkan pemeriksaan kode. Fungsi penerimaan pesan dashboard dan penanganan event putus koneksi telah diperiksa menggunakan mock. Integrasi fisik dan jaringan langsung belum dapat dinyatakan berhasil berdasarkan pengujian ini.
+Kontrak pesan antarmodul sesuai berdasarkan pemeriksaan kode. Fungsi penerimaan pesan dashboard dan penanganan event putus koneksi telah diperiksa menggunakan mock. Pengujian mock ini tidak membuktikan koneksi jaringan; pengujian LIVE terpisah telah terdokumentasi. Integrasi fisik belum diuji.
 
 
 Log eksekusi ulang tersedia pada [evidence/dashboard_mock.txt](evidence/dashboard_mock.txt). Pengujian fungsi klasifikasi terpisah tersedia di [hasil pengujian](../test_results.md).
+
+
+Bukti LIVE: [monitoring](../docs/screenshots/dashboard_live_monitoring.png), [koneksi](../docs/screenshots/dashboard_live_connection.png), [putus koneksi](../docs/screenshots/dashboard_disconnected.png). Lihat [hasil lengkap](../test_results.md).
