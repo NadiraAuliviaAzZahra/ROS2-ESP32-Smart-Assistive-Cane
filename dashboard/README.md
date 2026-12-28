@@ -130,7 +130,7 @@ dashboard/
 | 5 | Statistik & distribusi kelas bahaya terhitung | ✅ Berhasil | `screenshots/04_statistik.png` |
 | 6 | Halaman Koneksi ROS2 menampilkan topik & kolom alamat WebSocket | ✅ Berhasil | `screenshots/05_koneksi_ros2.png` |
 | 7 | Halaman Tentang Proyek menampilkan identitas kelompok | ✅ Berhasil | `screenshots/06_tentang_proyek.png` |
-| 8 | Mode Live ROS2 (koneksi rosbridge sungguhan) | ⏳ **Belum diuji** | Menunggu rosbridge Anggota A |
+| 8 | Mode Live ROS2 (koneksi rosbridge sungguhan) | Berhasil diuji | Data simulasi ROS2 melalui WebSocket port 9090 |
 | 9 | Ekspor CSV & Reset Riwayat | ⏳ **Belum diuji** | — |
 
 > Pengujian 1–7 dilakukan pada 26 Desember 2026 dengan membuka

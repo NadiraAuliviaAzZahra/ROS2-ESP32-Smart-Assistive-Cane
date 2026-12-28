@@ -56,7 +56,7 @@ class SafetyProcessor(Node):
         return self.get_clock().now().nanoseconds / 1e9
 
     def distance_callback(self, msg):
-        if not math.isfinite(msg.data) or msg.data < 0:
+        if not math.isfinite(msg.data) or msg.data <= 0:
             self.distance = None
             self.last_distance_time = None
             return

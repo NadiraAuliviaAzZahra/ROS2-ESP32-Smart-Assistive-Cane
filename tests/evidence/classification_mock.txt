@@ -8,5 +8,5 @@ C07 | 25 | True | False | OBSTACLE_AND_WATER | OBSTACLE_AND_WATER | PASS
 C08 | nan | False | False | UNKNOWN | UNKNOWN | PASS
 C09 | -1 | False | False | UNKNOWN | UNKNOWN | PASS
 C10 | 100 | False | True | UNKNOWN | UNKNOWN | PASS
-C11 | 0 | False | False | UNKNOWN | OBSTACLE | FAIL
-10/11 sesuai kontrak hardware; kode asli tidak diubah.
+C11 | 0 | False | False | UNKNOWN | UNKNOWN | PASS
+11/11 sesuai kontrak hardware.

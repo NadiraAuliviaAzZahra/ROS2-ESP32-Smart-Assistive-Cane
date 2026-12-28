@@ -333,9 +333,9 @@ Kelima kategori status ditemukan dalam log subscriber yang tersimpan. Screenshot
 
 ### RQT Graph
 
-![RQT Graph saat demonstrasi](docs/screenshots/rqt_graph.png)
+![RQT Graph saat demonstrasi](docs/screenshots/rqt_graph_complete.png)
 
-Graph memperlihatkan dummy publisher, safety processor dan topik. Monitoring subscriber belum terlihat pada screenshot ini; screenshot ulang diperlukan untuk menunjukkan keseluruhan aliran.
+Graph memperlihatkan aliran data antara dummy publisher, safety processor, monitoring subscriber, dan ketiga topic ROS2.
 
 ### Output subscriber dan serial virtual
 
@@ -348,17 +348,26 @@ Graph memperlihatkan dummy publisher, safety processor dan topik. Monitoring sub
 | ROS2 dummy dan serial virtual | Terdokumentasi oleh Adel |
 | ROS2 keyboard dan terminal | Kelima kategori status ditemukan dalam log runtime |
 | Dashboard Demo | Terdokumentasi oleh Rasyid |
-| Fungsi klasifikasi Python dengan mock | 10/11 skenario sesuai; jarak nol perlu perbaikan |
+| Fungsi klasifikasi Python dengan mock | 11/11 skenario sesuai setelah perbaikan validasi jarak nol |
 | Callback dashboard dengan mock | 6/6 skenario sesuai |
-| ESP32 fisik dan integrasi Live | Belum diverifikasi |
+| Dashboard LIVE ROS2 | Berhasil diuji menggunakan data simulasi |
+| ESP32 fisik | Belum diuji |
 
 Pengujian mock bukan pengujian ROS2 runtime, akurasi sensor, rendering browser atau koneksi WebSocket nyata.
 
 [Hasil pengujian lengkap](test_results.md) · [Pengujian integrasi](tests/integration_test.md) · [Template](tests/testing_template.md)
 
+### Pengujian Dashboard LIVE ROS2
+
+![Monitoring dashboard LIVE ROS2](docs/screenshots/dashboard_live_monitoring.png)
+
+Dashboard berhasil menerima data simulasi ROS2 melalui rosbridge WebSocket pada port 9090. Pengujian ini belum menggunakan ESP32 fisik.
+
+[Koneksi LIVE](docs/screenshots/dashboard_live_connection.png) · [Tanpa data sensor](docs/screenshots/dashboard_sensor_timeout.png) · [Koneksi terputus](docs/screenshots/dashboard_disconnected.png)
+
 ## Kendala dan Troubleshooting
 
-Temuan terdokumentasi meliputi ketidakstabilan sensor prototipe awal, peringatan node duplikat, serta ketidaksesuaian validasi jarak nol. Solusi yang belum diuji ulang tidak ditandai selesai.
+Temuan terdokumentasi meliputi ketidakstabilan sensor prototipe awal, peringatan node duplikat, dan validasi jarak nol yang telah diperbaiki serta diuji ulang.
 
 [Lihat tabel kendala, penanganan dan status](docs/troubleshooting.md)
 
@@ -379,13 +388,15 @@ Temuan terdokumentasi meliputi ketidakstabilan sensor prototipe awal, peringatan
 - [x] Repository, dokumentasi, banner dan diagram
 - [x] Rancangan ESP32, firmware dan skematik tersedia
 - [x] Package dan program node ROS2 tersedia
-- [x] Bukti serial virtual, output subscriber dan RQT Graph parsial
+- [x] Bukti serial virtual, output subscriber dan RQT Graph lengkap
 - [x] Dashboard dan dokumentasi Demo tersedia
 - [x] Pengujian fungsi tambahan dengan mock
 - [x] Demonstrasi ROS2 dengan input keyboard dan output terminal
-- [ ] RQT Graph lengkap dan verifikasi node duplikat
-- [ ] Perbaikan validasi jarak nol dan uji ulang
-- [ ] Pengujian ESP32 fisik serta dashboard Live
+- [x] RQT Graph lengkap
+- [ ] Verifikasi node duplikat
+- [x] Perbaikan validasi jarak nol dan uji ulang
+- [x] Pengujian dashboard LIVE dengan data simulasi ROS2
+- [ ] Pengujian integrasi ESP32 fisik
 - [ ] Verifikasi akses repository bagi dosen
 
 ## Kontribusi Anggota

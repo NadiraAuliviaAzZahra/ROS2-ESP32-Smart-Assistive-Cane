@@ -97,7 +97,7 @@ Bukti: [kode keyboard](ros2_ws/tools/keyboard_publisher.py), [log subscriber](te
 ## 8. Verifikasi dan troubleshooting
 
 - [Bukti tree package](docs/screenshots/package_structure.png)
-- [RQT Graph yang tersedia](docs/screenshots/rqt_graph.png) — belum menampilkan monitoring subscriber.
+- [RQT Graph lengkap](docs/screenshots/rqt_graph_complete.png) — menampilkan publisher, safety processor, monitoring subscriber, dan topik ROS2.
 - [Bukti output subscriber](docs/screenshots/classification_test.png)
 - [Bukti serial virtual](docs/screenshots/serial_test.png)
 - [Kendala dan troubleshooting](docs/troubleshooting.md)

@@ -1,6 +1,6 @@
 # Hasil Pengujian dan Evaluasi
 
-> Status 27 Desember 2026 — bukti dari repository anggota, demonstrasi keyboard pada ROS2 runtime, dan pengujian tambahan dengan mock. Tidak ada klaim pengujian fisik ESP32 atau koneksi Live yang belum dibuktikan.
+> Status 28 Desember 2026 — pengujian mock, ROS2 runtime, serial virtual, keyboard, dan dashboard LIVE menggunakan data simulasi. ESP32 fisik belum diuji.
 
 ## 1. Evaluasi prototipe sebelumnya
 
@@ -11,13 +11,13 @@ Dokumen *Design Thinking Tongkat Adaptif Tunanetra*, Kelompok 1, fase 4 (iterasi
 | Aspek | Bukti / temuan | Status |
 |---|---|---|
 | Struktur package ROS2 | [Tree package](docs/screenshots/package_structure.png) | Terdokumentasi |
-| Publisher dan safety processor | [RQT Graph](docs/screenshots/rqt_graph.png) | Graph parsial; subscriber monitoring belum terlihat |
+| Publisher dan safety processor | [RQT Graph](docs/screenshots/rqt_graph_complete.png) | Graph lengkap; publisher, safety processor, dan monitoring subscriber terlihat |
 | Output subscriber | [Terminal klasifikasi](docs/screenshots/classification_test.png) | CLEAR, OBSTACLE, WATER, OBSTACLE_AND_WATER terlihat |
 | Input serial virtual | [Terminal serial](docs/screenshots/serial_test.png) | Data 40 dan 100 cm serta true/false terlihat; bukan ESP32 fisik |
 | Launch / rosbridge | [Daftar node](docs/screenshots/launch_rosbridge.png) | Node rosbridge terlihat; ada peringatan nama duplikat |
 | Dashboard Demo | [Ringkasan Demo](dashboard/screenshots/01_ringkasan_demo.png) | Terdokumentasi oleh pengembang |
 | ESP32 fisik | [Dokumentasi hardware](hardware/README.md) | Belum dirakit/diuji menurut dokumentasi anggota |
-| WebSocket Live nyata | [Dokumentasi dashboard](dashboard/README.md) | Belum ada bukti pengujian end-to-end |
+| WebSocket Live nyata | [Bukti koneksi](docs/screenshots/dashboard_live_connection.png) | Berhasil terhubung menggunakan data simulasi ROS2 |
 
 ## 3. Pengujian fungsi klasifikasi dengan mock Python
 
@@ -35,15 +35,14 @@ Kode asli `safety_processor.py` dipanggil melalui callback dengan pengganti kela
 | C08 | NaN | false | UNKNOWN | UNKNOWN | Sesuai |
 | C09 | -1 | false | UNKNOWN | UNKNOWN | Sesuai |
 | C10 | 100 (kedaluwarsa) | false | UNKNOWN | UNKNOWN | Sesuai |
-| C11 | 0 | false | UNKNOWN | OBSTACLE | Tidak sesuai |
+| C11 | 0 | false | UNKNOWN | UNKNOWN | Sesuai |
 
-10 dari 11 skenario sesuai target (90,9%). Target jarak nol mengikuti kontrak hardware (`<= 0` tidak valid); implementasi ROS2 saat ini menolak nilai `< 0`. Ini tingkat kesesuaian skenario uji fungsi, bukan akurasi sensor atau persentase keselamatan.
+Pengujian awal menghasilkan 10/11 skenario sesuai target (90,9%). Setelah validasi jarak diperbaiki dari < 0 menjadi <= 0 pada safety_processor.py, pengujian ulang menghasilkan 11/11 skenario sesuai target (100%). Hasil ini merupakan tingkat kesesuaian skenario uji fungsi, bukan akurasi sensor atau persentase keselamatan.
 
 ```mermaid
 pie showData
     title Kesesuaian skenario uji fungsi klasifikasi
-    "Sesuai" : 10
-    "Tidak sesuai" : 1
+    "Sesuai" : 11
 ```
 
 [Script Python](tests/classification_mock_test.py) · [Log hasil](tests/evidence/classification_mock.txt)
@@ -72,18 +71,31 @@ Kelima kategori status teramati pada output subscriber. Jumlah kemunculan bukan 
 
 [Program keyboard](ros2_ws/tools/keyboard_publisher.py) · [Log aktual](tests/evidence/keyboard_test.txt) · [Screenshot ringkasan log](docs/screenshots/keyboard_test.png.jpeg).
 
-## 5. Rencana pengujian lanjutan
+## 5. Pengujian integrasi dashboard LIVE
+
+Pengujian dilakukan pada ROS2 Jazzy di Ubuntu WSL2 menggunakan dummy publisher, safety processor, monitoring subscriber, dan rosbridge WebSocket port 9090. Dashboard dijalankan melalui HTTP server port 8000.
+
+| Pengujian | Bukti | Hasil |
+|---|---|---|
+| Koneksi LIVE | [Screenshot](docs/screenshots/dashboard_live_connection.png) | Terhubung |
+| Monitoring LIVE | [Screenshot](docs/screenshots/dashboard_live_monitoring.png) | Data simulasi diterima dashboard |
+| Subscription rosbridge | [Screenshot](docs/screenshots/rosbridge_subscription_test.png) | Ketiga topic terdaftar |
+| Kondisi tanpa data sensor | [Screenshot](docs/screenshots/dashboard_sensor_timeout.png) | UNKNOWN dan ONLINE setelah koneksi ulang |
+| Koneksi terputus | [Screenshot](docs/screenshots/dashboard_disconnected.png) | UNKNOWN dan OFFLINE |
+| Validasi jarak 0 cm | [Input](docs/screenshots/zero_distance_input.png) dan [Output](docs/screenshots/zero_distance_output.png) | UNKNOWN |
+
+## 6. Rencana pengujian lanjutan
 
 | Pengujian | Kriteria penerimaan | Hasil aktual |
 |---|---|---|
 | ESP32 dan sensor | JSON valid pada baud 115200; peringatan lokal sesuai rancangan | Belum diuji |
-| ROS2 ke dashboard Live | Ketiga topic diterima melalui WebSocket nyata | Belum dibuktikan |
+| ROS2 ke dashboard Live | Ketiga topic diterima melalui WebSocket nyata | Berhasil menggunakan data simulasi ROS2 |
 | Integrasi lengkap | Sensor fisik menghasilkan status pada terminal dan dashboard | Belum diuji |
-| RQT Graph lengkap | Publisher, safety processor, monitoring subscriber dan topik terlihat | Perlu screenshot tambahan |
-| Jarak nol dan timeout | UNKNOWN sesuai kontrak | Perbaikan dan uji ulang diperlukan |
+| RQT Graph lengkap | Publisher, safety processor, monitoring subscriber dan topik terlihat | Berhasil; screenshot tersedia |
+| Jarak nol dan timeout | UNKNOWN sesuai kontrak | Sesuai pada mock test; jarak nol juga diuji pada ROS2 runtime |
 
-## 6. Kesimpulan
+## 7. Kesimpulan
 
-Bukti anggota mendukung demonstrasi ROS2 menggunakan data dummy/serial virtual, input keyboard dengan output terminal, dan dashboard Demo. Pengujian fungsi tambahan mengonfirmasi 10/11 skenario klasifikasi serta 6/6 skenario callback dashboard. Pengujian fisik ESP32, pengukuran performa sensor, dan koneksi Live penuh belum dapat disimpulkan. Sistem tetap prototipe akademis, bukan alat bantu yang telah divalidasi keselamatannya.
+Bukti pengujian mendukung demonstrasi ROS2 menggunakan data dummy, serial virtual, keyboard, dan dashboard LIVE. Pengujian fungsi menghasilkan 11/11 skenario klasifikasi dan 6/6 skenario callback dashboard sesuai target. Integrasi WebSocket berhasil menggunakan data simulasi ROS2. Pengujian ESP32 fisik, performa sensor, dan validasi keselamatan masih diperlukan. Sistem tetap merupakan prototipe akademis.
 
 Lihat [catatan kendala](docs/troubleshooting.md) dan [template pengujian](tests/testing_template.md).

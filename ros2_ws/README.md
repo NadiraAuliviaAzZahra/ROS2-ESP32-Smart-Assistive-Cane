@@ -301,7 +301,7 @@ Pengujian koneksi dashboard secara langsung perlu dilakukan bersama pengembang d
 ![Struktur package](../docs/screenshots/package_structure.png)
 
 ### RQT Graph
-![RQT Graph](../docs/screenshots/rqt_graph.png)
+![RQT Graph](../docs/screenshots/rqt_graph_complete.png)
 
 ### Hasil Pengujian Klasifikasi
 ![Pengujian klasifikasi](../docs/screenshots/classification_test.png)
@@ -311,3 +311,24 @@ Pengujian koneksi dashboard secara langsung perlu dilakukan bersama pengembang d
 
 ### Pengujian Launch File dan Rosbridge
 ![Launch dan rosbridge](../docs/screenshots/launch_rosbridge.png)
+
+## 17. Catatan Evaluasi Akhir
+
+RQT Graph lengkap telah menampilkan monitoring subscriber. Validasi jarak nol telah diperbaiki dengan hasil mock test 11/11 PASS.
+
+Jalankan dummy publisher atau sensor publisher secara bergantian. Verifikasi ulang peringatan node duplikat masih diperlukan.
+
+Lihat [troubleshooting](../docs/troubleshooting.md) dan [hasil evaluasi](../test_results.md).
+
+## 18. Pengujian Dashboard LIVE ROS2
+
+Integrasi dashboard melalui rosbridge WebSocket port 9090 berhasil diuji menggunakan data simulasi ROS2.
+
+![Dashboard LIVE](../docs/screenshots/dashboard_live_monitoring.png)
+
+
+[Koneksi LIVE](../docs/screenshots/dashboard_live_connection.png) | [Tanpa data sensor](../docs/screenshots/dashboard_sensor_timeout.png) | [Koneksi terputus](../docs/screenshots/dashboard_disconnected.png)
+
+Pengujian integrasi ESP32 dan sensor fisik masih diperlukan.
+
+Pengujian integrasi ESP32 dan sensor fisik masih diperlukan.

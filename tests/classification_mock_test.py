@@ -46,5 +46,5 @@ for ident, distance, water, stale, expected in cases:
     ok = actual == expected
     passed += ok
     print(f'{ident} | {distance} | {water} | {stale} | {expected} | {actual} | {"PASS" if ok else "FAIL"}')
-print(f'{passed}/{len(cases)} sesuai kontrak hardware; kode asli tidak diubah.')
+print(f'{passed}/{len(cases)} sesuai kontrak hardware.')
 sys.exit(0 if passed == len(cases) else 1)

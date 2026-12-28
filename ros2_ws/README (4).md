@@ -315,4 +315,4 @@ Pengujian koneksi dashboard secara langsung perlu dilakukan bersama pengembang d
 
 ## Catatan evaluasi akhir
 
-RQT Graph saat ini belum menampilkan monitoring subscriber. Screenshot daftar node memuat peringatan nama duplikat. Lihat [troubleshooting](../docs/troubleshooting.md) dan [hasil evaluasi](../test_results.md). Jalankan dummy atau sensor publisher secara bergantian.
+Dokumentasi terbaru tersedia pada [README ROS2 utama](README.md), [troubleshooting](../docs/troubleshooting.md), dan [hasil evaluasi](../test_results.md).
