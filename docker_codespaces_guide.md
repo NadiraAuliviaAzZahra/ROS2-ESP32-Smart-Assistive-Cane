@@ -202,8 +202,8 @@ Keyboard publisher menggantikan dummy publisher sebagai sumber data selama pengu
 
 - [Kode keyboard publisher](ros2_ws/tools/keyboard_publisher.py)
 - [Log pengujian runtime awal](tests/evidence/keyboard_test.txt)
-- [Log pengujian ulang 28 Desember — repo pendamping](https://github.com/NadiraAuliviaAzZahra/Smart-Assistive-Cane/blob/cdbb6a5/tests/evidence/keyboard_retest.txt)
-- [RQT Graph lengkap — repo asli](docs/screenshots/rqt_graph_complete.png) · [RQT virtual — repo pendamping](https://github.com/NadiraAuliviaAzZahra/Smart-Assistive-Cane/blob/cdbb6a5/docs/screenshots/rqt_graph_retest.png)
+- [Log pengujian ulang 28 Desember](tests/evidence/keyboard_ryan_retest.txt)
+- [RQT Graph lengkap — repo asli](docs/screenshots/rqt_graph_complete.png) · [RQT virtual — retest tambahan](docs/screenshots/rqt_graph_ryan_retest.png)
 - [Screenshot terminal keyboard](docs/screenshots/keyboard_test.png.jpeg)
 
 ![Hasil pengujian keyboard melalui terminal](docs/screenshots/keyboard_test.png.jpeg)
