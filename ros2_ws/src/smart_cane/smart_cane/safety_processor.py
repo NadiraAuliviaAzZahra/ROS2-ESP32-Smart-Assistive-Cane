@@ -26,6 +26,8 @@ class SafetyProcessor(Node):
         self.last_distance_time = None
         self.last_water_time = None
 
+        # Node perantara: menerima dua topic sensor dan menerbitkan status.
+        # Callback dijalankan ketika message baru diterima.
         self.distance_sub = self.create_subscription(
             Float32,
             '/smart_cane/distance',
@@ -46,6 +48,7 @@ class SafetyProcessor(Node):
             10
         )
 
+        # Evaluasi dan publish status setiap 0,5 detik.
         self.timer = self.create_timer(0.5, self.process_data)
 
         self.get_logger().info(
@@ -56,6 +59,7 @@ class SafetyProcessor(Node):
         return self.get_clock().now().nanoseconds / 1e9
 
     def distance_callback(self, msg):
+        # Nilai nol, negatif dan non-finite tidak dianggap jarak valid.
         if not math.isfinite(msg.data) or msg.data <= 0:
             self.distance = None
             self.last_distance_time = None
@@ -83,6 +87,7 @@ class SafetyProcessor(Node):
             and now - self.last_water_time <= self.timeout
         )
 
+        # Data yang belum tersedia atau kedaluwarsa menghasilkan UNKNOWN.
         if not distance_valid or not water_valid:
             status = 'UNKNOWN'
         elif self.distance <= self.threshold and self.water_detected:
@@ -94,6 +99,7 @@ class SafetyProcessor(Node):
         else:
             status = 'CLEAR'
 
+        # Bungkus status teks sebagai message String dengan field data.
         msg = String()
         msg.data = status
         self.danger_pub.publish(msg)
@@ -104,6 +110,7 @@ def main(args=None):
     node = SafetyProcessor()
 
     try:
+        # Spin memproses callback dan timer sampai node dihentikan.
         rclpy.spin(node)
     except KeyboardInterrupt:
         pass

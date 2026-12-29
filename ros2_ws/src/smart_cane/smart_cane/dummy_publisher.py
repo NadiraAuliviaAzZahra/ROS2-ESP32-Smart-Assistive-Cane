@@ -9,6 +9,7 @@ class DummyPublisher(Node):
     def __init__(self):
         super().__init__('dummy_publisher')
 
+        # Tipe pesan dan nama topic harus sesuai dengan subscription penerima.
         self.distance_pub = self.create_publisher(
             Float32,
             '/smart_cane/distance',
@@ -31,6 +32,7 @@ class DummyPublisher(Node):
 
         self.index = 0
 
+        # Timer memanggil publish_data setiap 2 detik.
         self.timer = self.create_timer(
             2.0,
             self.publish_data
@@ -44,6 +46,7 @@ class DummyPublisher(Node):
 
         distance, water = self.test_data[self.index]
 
+        # Masukkan nilai ke message ROS2 sebelum dikirim melalui topic.
         distance_msg = Float32()
         distance_msg.data = float(distance)
 
@@ -53,6 +56,7 @@ class DummyPublisher(Node):
         self.distance_pub.publish(distance_msg)
         self.water_pub.publish(water_msg)
 
+        # Logger menampilkan informasi ke terminal untuk debugging.
         self.get_logger().info(
             f'Jarak: {distance} cm | Air terdeteksi: {water}'
         )

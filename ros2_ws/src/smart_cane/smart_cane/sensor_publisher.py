@@ -12,6 +12,7 @@ class SensorPublisher(Node):
     def __init__(self):
         super().__init__('sensor_publisher')
 
+        # Parameter port dan baud rate harus sesuai dengan perangkat ESP32.
         self.declare_parameter('serial_port', '/dev/ttyUSB0')
         self.declare_parameter('baud_rate', 115200)
 
@@ -28,6 +29,7 @@ class SensorPublisher(Node):
         self.serial_connection = None
         self.last_connect_attempt = 0.0
 
+        # Timer membaca serial setiap 0,1 detik; publish jika data valid.
         self.timer = self.create_timer(0.1, self.read_serial)
         self.get_logger().info('Sensor Publisher siap.')
 
@@ -65,6 +67,7 @@ class SensorPublisher(Node):
             if not raw_data:
                 return
 
+            # Ubah satu baris JSON dari ESP32 menjadi data Python.
             data = json.loads(raw_data.decode('utf-8'))
 
             distance_raw = data['distance']
@@ -84,6 +87,7 @@ class SensorPublisher(Node):
             if not isinstance(water, bool):
                 raise ValueError('Format status air harus boolean')
 
+            # Float32 dan Bool menggunakan field data, tanpa header timestamp.
             distance_msg = Float32()
             distance_msg.data = distance
 
